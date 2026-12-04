@@ -28,21 +28,19 @@
         </form>
 
         <div class="jobs-toolbar"><span>Sorted by newest: {{ listingHeading }}</span></div>
-        <p *ngIf="shareMessage" role="status" aria-live="polite">{{ shareMessage }}</p>
 
         <div *ngIf="!filteredJobs.length" class="state-panel"><strong>No matching jobs yet.</strong><span>Try another category or search term.</span></div>
 
         <div class="job-table-scroll" *ngIf="!loading && !error">
           <table class="job-table" aria-label="Job listings">
-            <colgroup><col class="job-title-column"><col class="job-actions-column"></colgroup>
-            <thead><tr><th class="visually-hidden" scope="col">Job title</th><th class="visually-hidden" scope="col">Actions</th></tr></thead>
+            <colgroup><col class="job-title-column"></colgroup>
+            <thead><tr><th class="visually-hidden" scope="col">Job title</th></tr></thead>
             <tbody>
               <tr *ngFor="let job of visibleJobs; let first = first">
                 <td><div class="job-table-identity">
                   <span class="company-badge" aria-hidden="true"><img *ngIf="jobImage(job) as image; else jobIcon" [src]="image" [alt]="job.company" loading="lazy"><ng-template #jobIcon><i *ngIf="job.jobIcon; else fallbackInitial" class="bi" [ngClass]="job.jobIcon"></i><ng-template #fallbackInitial>{{ companyInitial(job) }}</ng-template></ng-template></span>
                   <div class="job-identity-copy"><div class="job-company-line"><span class="job-company">{{ job.company || 'Employer' }}</span><span *ngIf="job.walkInDate" class="job-company-date">Walk-in: {{ postedDate(job.walkInDate) }}</span><span *ngIf="job.lastDateToApply" class="job-company-date">Apply by: {{ postedDate(job.lastDateToApply) }}</span><span *ngIf="job.totalPosts" class="job-post-count" [class.hot-job-post-count]="job.totalPosts >= 200 || job.sector === 'Government' || job.jobType === 'Government Jobs'" [attr.title]="'Total posts: ' + job.totalPosts"><i *ngIf="job.totalPosts >= 200 || job.sector === 'Government' || job.jobType === 'Government Jobs'" class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'job' : 'jobs' }}</span><span *ngIf="first && page === 1" class="tag tag-new">New</span></div><div class="job-title-line"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></div><div class="job-listing-meta"><span>{{ job.jobType || 'Opportunity' }}</span><span *ngIf="job.privateJobType">{{ job.privateJobType }}</span><span *ngIf="job.experience">{{ job.experience }}</span><span>Posted: {{ postedDate(job.createdDate) }}</span></div></div>
                 </div></td>
-                <td><div class="job-row-actions"><button class="icon-button" type="button" title="Share job" aria-label="Share job" (click)="shareJob(job)"><i class="bi bi-share" aria-hidden="true"></i></button><a class="icon-button view-job" [routerLink]="jobLink(job)" title="View job details" aria-label="View job details"><i class="bi bi-eye" aria-hidden="true"></i><span>View</span></a></div></td>
               </tr>
             </tbody>
           </table>
@@ -53,6 +51,7 @@
           <span>Page {{ page }} of {{ pageCount }}</span>
           <button type="button" [disabled]="page === pageCount" (click)="setPage(page + 1)">Next →</button>
         </nav>
+
       </section>
 
       <aside class="browse-sidebar">
@@ -70,5 +69,9 @@
         </section>
       </aside>
     </div>
+    <section class="about-free-job-card" aria-labelledby="about-free-job-heading">
+      <h2 id="about-free-job-heading">What is Free Job Information?</h2>
+      <p><strong>Free Job Information</strong> is a free <strong>FreeJobAlert</strong> platform providing the latest <strong>Government Jobs, Private Jobs, Recruitment Notifications, Admit Cards, Results, Answer Keys, Syllabus and Career Updates</strong> across India. We help students and job seekers stay updated with vacancy details, eligibility criteria, salary, important dates and official application links, making job searching simple, fast and accessible to everyone.</p>
+    </section>
   </section>
 </main>

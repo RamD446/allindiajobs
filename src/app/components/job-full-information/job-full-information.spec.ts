@@ -13,6 +13,26 @@ describe('Job detail video', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it('omits comments and recent-opening Apply links', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    const component = fixture.componentInstance;
+    component.loading = false;
+    component.job = {
+      id: 'current', title: 'Current job', company: 'Bank', description: '', createdDate: ''
+    };
+    component.recentJobs = [{
+      id: 'recent', title: 'Recent opening', company: 'Bank', description: '', createdDate: '',
+      otherLink: 'https://bank.test/apply'
+    }];
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('.comments-section')).toBeNull();
+    expect(element.textContent).not.toContain('JOIN THE CONVERSATION');
+    expect(element.querySelector('.related-job-link')?.textContent).toContain('Recent opening');
+    expect(element.querySelector('.related-apply-link')).toBeNull();
+  });
+
   it('links to the latest other job above the full information when available', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
@@ -63,6 +83,51 @@ describe('Job detail video', () => {
       ?.querySelector('.rich-text');
     expect(notification.querySelector('strong')?.textContent).toBe('full notification');
   });
+
+  it('toggles full job information between English and Telugu when Telugu content exists', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    const component = fixture.componentInstance;
+    component.loading = false;
+    component.job = {
+      id: 'translated-job', title: 'Analyst', company: 'Bank', description: '', createdDate: '',
+      fullJobInformation: '<p>English details</p>',
+      teluguJobFullInformation: '<p>తెలుగు ఉద్యోగ వివరాలు</p>'
+    };
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    const toggle = element.querySelector<HTMLButtonElement>('.language-toggle-button')!;
+    const information = element.querySelector<HTMLElement>('.full-job-information')!;
+    expect(toggle.textContent).toContain('View in Telugu');
+    expect(information.textContent).toBe('English details');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(toggle.textContent).toContain('View in English');
+    expect(information.textContent).toBe('తెలుగు ఉద్యోగ వివరాలు');
+
+    toggle.click();
+    fixture.detectChanges();
+    expect(information.textContent).toBe('English details');
+  });
+
+  it.each([null, '', '   ', '<p></p>', '<p><br></p>'])(
+    'hides the Telugu toggle when Telugu full information is empty (%s)',
+    (teluguJobFullInformation) => {
+      const fixture = TestBed.createComponent(JobFullInformation);
+      const component = fixture.componentInstance;
+      component.loading = false;
+      component.job = {
+        id: 'english-only-job', title: 'Analyst', company: 'Bank', description: '', createdDate: '',
+        fullJobInformation: '<p>English details</p>',
+        teluguJobFullInformation
+      };
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.querySelector('.language-toggle-button')).toBeNull();
+      expect(fixture.nativeElement.querySelector('.full-job-information')?.textContent).toBe('English details');
+    }
+  );
 
   it('renders all three important links below the full information', () => {
     const fixture = TestBed.createComponent(JobFullInformation);

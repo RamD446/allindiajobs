@@ -32,7 +32,7 @@ function emptyDraft(): Job {
   return {
     id: '', title: '', company: '', companyImage: '', jobIcon: 'bi-globe', sector: 'Government',
     privateJobType: null, jobType: 'Government Jobs', experience: '', totalPosts: null, fullInformationTableFormat: '',
-    fullJobInformation: '', walkInDrive: false, walkInDate: '', lastDateToApply: '', description: '',
+    fullJobInformation: '', teluguJobFullInformation: '', walkInDrive: false, walkInDate: '', lastDateToApply: '', description: '',
     companyOfficialUrl: '', otherLink: '', applyPdfLink: '', youtubeUrl: '', createdBy: DEFAULT_CREATED_BY, createdDate: ''
   };
 }
@@ -624,14 +624,16 @@ export class LoginComponent implements OnInit, OnDestroy {
         'Company image URL': job.companyImage || '', 'Official URL': job.companyOfficialUrl || '',
         'Apply URL': job.otherLink || '', 'PDF URL': job.applyPdfLink || '', 'YouTube URL': job.youtubeUrl || '', 'Created by': job.createdBy || '',
         'Job icon': job.jobIcon || 'bi-globe', Description: job.description || '',
-        'Job information rows': job.fullInformationTableFormat || '', 'Full notification': job.fullJobInformation || ''
+        'Job information rows': job.fullInformationTableFormat || '', 'Full notification': job.fullJobInformation || '',
+        'Telugu full notification': job.teluguJobFullInformation || ''
       };
     });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows, { header: [
       'Job title', 'Company', 'Sector', 'Job type', 'Last date to apply', 'Private hiring type',
       'Walk-in date', 'Experience type', 'Company image URL', 'Official URL', 'Apply URL',
-      'PDF URL', 'YouTube URL', 'Created by', 'Total posts', 'Job icon', 'Description', 'Job information rows', 'Full notification'
+      'PDF URL', 'YouTube URL', 'Created by', 'Total posts', 'Job icon', 'Description', 'Job information rows',
+      'Full notification', 'Telugu full notification'
     ] }), 'Jobs');
     XLSX.writeFile(workbook, `freejob-jobs-${new Date().toISOString().slice(0, 10)}.xls`, { bookType: 'xls' });
   }
@@ -675,6 +677,7 @@ export class LoginComponent implements OnInit, OnDestroy {
           otherLink: this.excelValue(row, ['Apply URL', 'Official application URL', 'ApplyOfficialLink']), applyPdfLink: this.excelValue(row, ['PDF URL', 'ApplyPdfLink']),
           fullInformationTableFormat: this.excelValue(row, ['Job information rows', 'FullInformationImagesHtml', 'FullInformationTableFormat']),
           fullJobInformation: this.excelValue(row, ['Full notification', 'FullJobInformationHtml', 'FullJobInformation']),
+          teluguJobFullInformation: this.excelValue(row, ['Telugu full notification', 'TeluguJobFullInformation']),
           walkInDate: sector === 'Private' && privateJobType === 'Walk-in' ? this.excelValue(row, ['Walk-in date']) : '',
           lastDateToApply: sector === 'Government' && jobType === 'Government Jobs' ? this.excelValue(row, ['Last date to apply']) : '',
           createdBy: this.excelValue(row, ['CreatedBy']), walkInDrive: sector === 'Private' && privateJobType === 'Walk-in',

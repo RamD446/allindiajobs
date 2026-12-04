@@ -1,10 +1,9 @@
 import { ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { onValue, push, ref, runTransaction, set } from 'firebase/database';
+import { onValue, ref, runTransaction } from 'firebase/database';
 import { db } from '../../../config/firebase.config';
-import { Job, JobComment } from '../../models/job.model';
+import { Job } from '../../models/job.model';
 import { Subscription } from 'rxjs';
 import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
@@ -13,24 +12,19 @@ import { youtubeEmbedUrl } from '../../utils/youtube';
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './job-full-information.html',
   styleUrl: './job-full-information.css'
 })
 export class JobFullInformation implements OnInit, OnDestroy {
   job: Job | null = null;
   recentJobs: Job[] = [];
-  comments: JobComment[] = [];
   loading = true;
-  name = '';
-  comment = '';
-  commentError = '';
-  savingComment = false;
+  showingTeluguInformation = false;
   shareMessage = '';
   private routeSubscription: Subscription | null = null;
   private stopJob: (() => void) | null = null;
   private stopRecentJobs: (() => void) | null = null;
-  private stopComments: (() => void) | null = null;
 
   constructor(private route: ActivatedRoute, private router: Router, private cdr: ChangeDetectorRef, private sanitizer: DomSanitizer) {}
 
@@ -64,24 +58,26 @@ export class JobFullInformation implements OnInit, OnDestroy {
     this.routeSubscription?.unsubscribe();
     this.stopJob?.();
     this.stopRecentJobs?.();
-    this.stopComments?.();
   }
 
   private loadJob(jobId: string): void {
     this.loading = true;
     this.job = null;
     this.recentJobs = [];
-    this.comments = [];
-    this.commentError = '';
+    this.showingTeluguInformation = false;
     window.scrollTo({ top: 0, behavior: 'auto' });
     this.cdr.detectChanges();
 
     this.stopJob?.();
     this.stopRecentJobs?.();
-    this.stopComments?.();
 
     this.stopJob = onValue(ref(db, `jobs/${jobId}`), (snapshot) => {
       this.job = snapshot.exists() ? { ...snapshot.val(), id: jobId } as Job : null;
+      this.showingTeluguInformation = Boolean(
+        this.job &&
+        !this.hasRichTextContent(this.job.fullJobInformation) &&
+        this.hasRichTextContent(this.job.teluguJobFullInformation)
+      );
       this.loading = false;
       this.cdr.detectChanges();
     }, () => {
@@ -101,17 +97,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
       this.cdr.detectChanges();
     });
 
-    this.stopComments = onValue(ref(db, `comments/${jobId}`), (snapshot) => {
-      const data = snapshot.val() as Record<string, Omit<JobComment, 'id'>> | null;
-      this.comments = data ? Object.entries(data).map(([id, item]) => ({ id, ...item })) : [];
-      this.comments.sort((first, second) => this.time(second.createdDate) - this.time(first.createdDate));
-      this.comments = this.comments.slice(0, 20);
-      this.cdr.detectChanges();
-    }, () => {
-      this.comments = [];
-      this.cdr.detectChanges();
-    });
-
     void runTransaction(ref(db, 'stats/jobClicks'), (count) => (count || 0) + 1);
   }
 
@@ -127,6 +112,27 @@ export class JobFullInformation implements OnInit, OnDestroy {
       }
     }
     return rows;
+  }
+
+  get hasFullJobInformation(): boolean {
+    return this.hasRichTextContent(this.job?.fullJobInformation);
+  }
+
+  get hasTeluguJobFullInformation(): boolean {
+    return this.hasRichTextContent(this.job?.teluguJobFullInformation);
+  }
+
+  get displayedFullJobInformation(): string {
+    if (this.showingTeluguInformation && this.hasTeluguJobFullInformation) {
+      return this.job?.teluguJobFullInformation || '';
+    }
+    return this.hasFullJobInformation
+      ? this.job?.fullJobInformation || ''
+      : 'English full information is not available.';
+  }
+
+  toggleFullInformationLanguage(): void {
+    this.showingTeluguInformation = !this.showingTeluguInformation;
   }
 
   get popularCompanies(): string[] {
@@ -175,33 +181,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
-  async submitComment(): Promise<void> {
-    const name = this.name.trim();
-    const comment = this.comment.trim();
-    this.commentError = '';
-    if (!this.job) return;
-    if (!name || !comment) {
-      this.commentError = 'Enter your name and a comment.';
-      return;
-    }
-    if (name.length > 10 || comment.length > 50) {
-      this.commentError = 'Name limit is 10 characters; comment limit is 50.';
-      return;
-    }
-
-    this.savingComment = true;
-    try {
-      await set(push(ref(db, `comments/${this.job.id}`)), { name, comment, createdDate: new Date().toISOString() });
-      this.name = '';
-      this.comment = '';
-    } catch {
-      this.commentError = 'Could not post your comment. Please try again.';
-    } finally {
-      this.savingComment = false;
-      this.cdr.detectChanges();
-    }
-  }
-
   filterByCompany(company: string): void {
     void this.router.navigate(['/'], { queryParams: { q: company } });
   }
@@ -209,5 +188,11 @@ export class JobFullInformation implements OnInit, OnDestroy {
   private time(value?: string): number {
     const time = new Date(value || '').getTime();
     return Number.isNaN(time) ? 0 : time;
+  }
+
+  private hasRichTextContent(value?: string | null): boolean {
+    const content = value || '';
+    const text = content.replace(/<[^>]*>/g, ' ').replace(/&nbsp;|&#160;|&#xA0;/gi, ' ').trim();
+    return Boolean(text || /<img\b/i.test(content));
   }
 }

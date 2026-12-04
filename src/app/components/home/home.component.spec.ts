@@ -77,6 +77,42 @@ describe('Home category routes', () => {
     }
   });
 
+  it('keeps job titles clickable without share or view action buttons', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [governmentJob];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    const element: HTMLElement = harness.routeNativeElement!;
+    expect(element.querySelector('.job-title-link')?.getAttribute('href'))
+      .toBe('/job/government/analyst');
+    expect(element.querySelector('.job-row-actions')).toBeNull();
+    expect(element.querySelector('[aria-label="Share job"]')).toBeNull();
+    expect(element.querySelector('[aria-label="View job details"]')).toBeNull();
+  });
+
+  it('shows the Free Job Information card below the job listings', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [governmentJob];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    const element: HTMLElement = harness.routeNativeElement!;
+    const aboutCard = element.querySelector('.about-free-job-card');
+    expect(aboutCard?.parentElement?.classList.contains('portal-content')).toBe(true);
+    expect(aboutCard?.previousElementSibling?.classList.contains('browse-layout')).toBe(true);
+    expect(aboutCard?.querySelector('h2')?.textContent?.trim()).toBe('What is Free Job Information?');
+    expect(aboutCard?.textContent).toContain('Free Job Information');
+    expect(aboutCard?.textContent).toContain('FreeJobAlert');
+    expect(aboutCard?.textContent).toContain('Government Jobs, Private Jobs, Recruitment Notifications, Admit Cards, Results, Answer Keys, Syllabus and Career Updates');
+    expect(aboutCard?.textContent).toContain('vacancy details, eligibility criteria, salary, important dates and official application links');
+    expect(aboutCard?.textContent).toContain('simple, fast and accessible to everyone');
+  });
+
   it('shows a fire icon, title and available post count in each Top 6 card', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);

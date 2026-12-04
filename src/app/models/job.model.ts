@@ -12,6 +12,7 @@ export interface Job {
   totalPosts?: number | null;
   fullInformationTableFormat?: string;
   fullJobInformation?: string;
+  teluguJobFullInformation?: string | null;
   walkInDrive?: boolean;
   walkInDate?: string;
   lastDateToApply?: string;
@@ -23,15 +24,6 @@ export interface Job {
   createdBy?: string;
   createdDate: string;
   updatedDate?: string;
-}
-
-// A user-submitted comment on a specific job, keyed by jobId in Firebase
-export interface JobComment {
-  id: string;
-  jobId: string;
-  name: string;
-  comment: string;
-  createdDate: string;
 }
 
 // Job Categories - Walk-in categories

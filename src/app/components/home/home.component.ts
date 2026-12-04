@@ -9,7 +9,6 @@ import {
   CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, GOVERNMENT_JOB_TYPES,
   JOB_FILTER_CATEGORIES, Job, JobFilterCategory
 } from '../../models/job.model';
-import { shareJobMessage } from '../../utils/job-share';
 
 @Component({
   selector: 'app-home',
@@ -24,7 +23,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   topJobs: Job[] = [];
   loading = true;
   error = '';
-  shareMessage = '';
   query = '';
   appliedQuery = '';
   filter = 'All jobs';
@@ -173,13 +171,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     if (!value) return 'Recently posted';
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? 'Recently posted' : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
-
-  async shareJob(job: Job): Promise<void> {
-    this.shareMessage = '';
-    const url = `${window.location.origin}${this.jobLink(job).join('/')}`;
-    this.shareMessage = await shareJobMessage(job, url);
-    this.cdr.markForCheck();
   }
 
   private filterFromQuery(value: string | null): string {

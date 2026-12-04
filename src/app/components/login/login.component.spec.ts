@@ -159,6 +159,7 @@ describe('LoginComponent job editor', () => {
     const element: HTMLElement = fixture.nativeElement;
 
     expect(element.querySelector('app-tiptap-editor[name="fullJobInformation"]')).not.toBeNull();
+    expect(element.querySelector('app-tiptap-editor[name="teluguJobFullInformation"]')).not.toBeNull();
     expect(element.querySelector('textarea[name="fullJobInformation"]')).toBeNull();
   });
 
@@ -319,6 +320,23 @@ describe('LoginComponent job editor', () => {
     expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ youtubeUrl }));
     component.startEdit(component.jobs[0]);
     expect(component.draft.youtubeUrl).toBe(youtubeUrl);
+  });
+
+  it('saves and restores Telugu full notification content', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    expect(component.draft.teluguJobFullInformation).toBe('');
+    component.draft.title = 'New role';
+    component.draft.company = 'Employer';
+    const teluguJobFullInformation = '<p>తెలుగు ఉద్యోగ వివరాలు</p>';
+    component.draft.teluguJobFullInformation = teluguJobFullInformation;
+    const save = vi.spyOn(database, 'set');
+
+    await component.saveJob();
+
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ teluguJobFullInformation }));
+    component.startEdit(component.jobs[0]);
+    expect(component.draft.teluguJobFullInformation).toBe(teluguJobFullInformation);
   });
 
   it('rejects invalid video URLs without publishing', async () => {

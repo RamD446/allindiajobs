@@ -5,6 +5,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { get, onValue, ref } from 'firebase/database';
 import { combineLatest, Subscription } from 'rxjs';
 import { db } from '../../../config/firebase.config';
+import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 import {
   CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, GOVERNMENT_JOB_TYPES,
   JOB_FILTER_CATEGORIES, Job, JobFilterCategory
@@ -13,7 +14,7 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent],
   templateUrl: './home.component.html',
   styleUrl: './home.component.css'
 })

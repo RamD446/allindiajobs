@@ -16,7 +16,7 @@ export interface Job {
   walkInDrive?: boolean;
   walkInDate?: string;
   lastDateToApply?: string;
-  description: string;
+  description: string | null;
   companyOfficialUrl?: string;
   otherLink?: string;
   applyPdfLink?: string;

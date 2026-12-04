@@ -2,4 +2,10 @@
   <app-header></app-header>
   <div class="portal-content"><ng-content></ng-content></div>
   <app-footer></app-footer>
+  <a *ngIf="showWhatsAppButton" class="whatsapp-float-button" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noopener noreferrer" aria-label="Join job group on WhatsApp" title="Join job group">
+    <i class="bi bi-whatsapp" aria-hidden="true"></i><span>Join job group</span>
+  </a>
+  <button *ngIf="showScrollTopButton" class="scroll-top-button" type="button" aria-label="Scroll to top" title="Scroll to top" (click)="scrollToTop()">
+    <i class="bi bi-arrow-up" aria-hidden="true"></i>
+  </button>
 </div>

@@ -31,15 +31,15 @@
 .top-job-link:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 .jobs-toolbar { align-items: center; color: #687581; display: flex; font-size: 10px; justify-content: space-between; min-height: 48px; }
 .job-table-scroll { overflow-x: auto; }
-.job-table { background: #fff; border-collapse: collapse; min-width: 790px; table-layout: fixed; width: 100%; }
+.job-table { background: transparent; border-collapse: separate; border-spacing: 0 8px; min-width: 790px; table-layout: fixed; width: 100%; }
 .job-table th { background: #edf1f4; color: #536258; font-size: 9px; font-weight: 700; padding: 10px; text-align: left; }
-.job-table td { border-top: 1px solid #d9e0e7; color: #536258; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; padding: 9px 10px; vertical-align: middle; }
-.job-table tbody tr:nth-child(6n + 1) td { background: #f2f8ff; }
-.job-table tbody tr:nth-child(6n + 2) td { background: #f3faf2; }
-.job-table tbody tr:nth-child(6n + 3) td { background: #fff8f1; }
-.job-table tbody tr:nth-child(6n + 4) td { background: #f8f4ff; }
-.job-table tbody tr:nth-child(6n + 5) td { background: #fffbee; }
-.job-table tbody tr:nth-child(6n) td { background: #eff9f7; }
+.job-table td { border: 1px solid #c8dff5; border-radius: 4px; color: #536258; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; padding: 9px 10px; vertical-align: middle; }
+.job-table tbody tr:nth-child(6n + 1) td { background: #f2f8ff; border-color: #c8dff5; }
+.job-table tbody tr:nth-child(6n + 2) td { background: #f3faf2; border-color: #d0e6c9; }
+.job-table tbody tr:nth-child(6n + 3) td { background: #fff8f1; border-color: #f1dac6; }
+.job-table tbody tr:nth-child(6n + 4) td { background: #f8f4ff; border-color: #ddd2f3; }
+.job-table tbody tr:nth-child(6n + 5) td { background: #fffbee; border-color: #eee2b8; }
+.job-table tbody tr:nth-child(6n) td { background: #eff9f7; border-color: #c5e5df; }
 .job-table tbody tr:hover td { background: #f8fafb; }
 .job-table .job-title-column { width: 100%; }
 .job-table-identity { align-items: center; display: flex; gap: 9px; min-width: 0; }
@@ -57,17 +57,13 @@
 @media (prefers-reduced-motion: reduce) { .job-post-count.hot-job-post-count i { animation: none; } }
 .tag { border-radius: 2px; font-size: 8px; font-weight: 700; line-height: 1; padding: 4px 6px; }
 .tag-new { background: #e6edc9; color: #435b24; }
-.job-title-link { color: #202a34; display: block; font: 14px/1.35 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; text-decoration: none; }
-.job-title-link:hover { color: #16466b; text-decoration: underline; text-underline-offset: 3px; }
+.job-title-link { color: #16466b; display: block; font: 700 14px/1.35 Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; text-decoration: none; }
+.job-title-link:hover { color: #0b2b49; text-decoration: underline; text-underline-offset: 3px; }
 .job-listing-meta { color: #687581; display: flex; flex-wrap: wrap; font-size: 9px; gap: 3px 8px; line-height: 1.35; margin-top: 3px; }
 .pagination { align-items: center; display: flex; justify-content: space-between; padding: 18px 0; }
 .pagination button { background: #fff; border: 1px solid #d9e0e7; border-radius: 3px; color: #202a34; cursor: pointer; font-size: 10px; min-height: 34px; padding: 0 12px; }
 .pagination button:disabled { color: #9ba39c; cursor: default; }
 .pagination span { color: #687581; font-size: 10px; }
-.about-free-job-card { background: #edf5fd; border: 1px solid #cfe0f0; border-radius: 5px; margin-top: 24px; padding: 18px; }
-.about-free-job-card h2 { color: #16466b; font: 400 20px/1.3 Georgia, 'Times New Roman', serif; margin: 0 0 10px; }
-.about-free-job-card p { color: #435b6e; font-size: 11px; line-height: 1.7; margin: 0; }
-.about-free-job-card p + p { margin-top: 9px; }
 .browse-sidebar { align-self: start; background: #fff; border: 1px solid #d9e0e7; border-radius: 5px; padding: 17px; }
 .side-section { border-bottom: 1px solid #d9e0e7; padding: 0 0 20px; scroll-margin-top: 120px; }
 .side-section + .side-section { padding-top: 20px; }

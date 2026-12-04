@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { onValue, ref } from 'firebase/database';
 import { db } from '../../../config/firebase.config';
+import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 
 interface CareerLink {
   id: string;
@@ -16,7 +17,7 @@ interface CareerLink {
 @Component({
   selector: 'app-career-links',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AboutFreeJobCardComponent],
   templateUrl: './career-links.component.html',
   styleUrl: './career-links.component.css'
 })

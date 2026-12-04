@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
+import { vi } from 'vitest';
 import { HeaderComponent } from './components/header/header.component';
+import { LayoutComponent } from './components/layout/layout.component';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -25,6 +27,37 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-layout')).toBeTruthy();
+    expect(compiled.querySelector('.whatsapp-float-button')?.textContent).toContain('Join job group');
+  });
+
+  it('swaps the WhatsApp group button for a pink scroll-to-top arrow by scroll direction', async () => {
+    const layout = new LayoutComponent();
+    const scrollYDescriptor = Object.getOwnPropertyDescriptor(window, 'scrollY');
+    const scrollTo = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+
+    try {
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
+      layout.onWindowScroll();
+      expect(layout.showWhatsAppButton).toBe(true);
+      expect(layout.showScrollTopButton).toBe(false);
+
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 250 });
+      layout.onWindowScroll();
+      expect(layout.showWhatsAppButton).toBe(false);
+      expect(layout.showScrollTopButton).toBe(true);
+
+      layout.scrollToTop();
+      expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: 'smooth' });
+
+      Object.defineProperty(window, 'scrollY', { configurable: true, value: 150 });
+      layout.onWindowScroll();
+      expect(layout.showWhatsAppButton).toBe(true);
+      expect(layout.showScrollTopButton).toBe(false);
+    } finally {
+      if (scrollYDescriptor) Object.defineProperty(window, 'scrollY', scrollYDescriptor);
+      else Reflect.deleteProperty(window, 'scrollY');
+      scrollTo.mockRestore();
+    }
   });
 
   it('includes every expanded menu link in the footer Quick links', async () => {

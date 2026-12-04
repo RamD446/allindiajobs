@@ -13,6 +13,35 @@ describe('Job detail video', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it.each([null, '', '   ', '<p></p>', '<p><br></p>'])(
+    'hides the opportunity section when the description is empty (%s)',
+    (description) => {
+      const fixture = TestBed.createComponent(JobFullInformation);
+      const component = fixture.componentInstance;
+      component.loading = false;
+      component.job = {
+        id: 'empty-description-job', title: 'Analyst', company: 'Bank', description, createdDate: ''
+      };
+      fixture.detectChanges();
+
+      expect(fixture.nativeElement.textContent).not.toContain('THE OPPORTUNITY');
+      expect(fixture.nativeElement.querySelector('.detail-main > .detail-section')).toBeNull();
+    }
+  );
+
+  it('shows the opportunity section when a description has content', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    const component = fixture.componentInstance;
+    component.loading = false;
+    component.job = {
+      id: 'described-job', title: 'Analyst', company: 'Bank', description: '<p>Role details</p>', createdDate: ''
+    };
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('THE OPPORTUNITY');
+    expect(fixture.nativeElement.querySelector('.detail-main > .detail-section .rich-text')?.textContent).toBe('Role details');
+  });
+
   it('omits comments and recent-opening Apply links', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
@@ -54,14 +83,14 @@ describe('Job detail video', () => {
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const heading = element.querySelector('.notification-heading');
-    expect(heading?.textContent?.trim()).toBe('Read also: Latest opening');
-    expect(heading?.querySelector('a')?.textContent?.trim()).toBe('Read also: Latest opening');
+    expect(heading?.querySelector('.read-also-label')?.textContent?.trim()).toBe('READ ALSO');
+    expect(heading?.querySelector('.read-also-title')?.textContent?.trim()).toBe('Latest opening');
     expect(heading?.querySelector('a')?.getAttribute('href')).toBe('/job/latest/latest-opening');
     expect(heading?.nextElementSibling?.querySelector('.eyebrow')?.textContent).toBe('MORE INFORMATION:');
     component.job.fullJobInformation = '';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(element.querySelector('.notification-heading a')?.textContent).toBe('Read also: Latest opening');
+    expect(element.querySelector('.notification-heading .read-also-title')?.textContent).toBe('Latest opening');
     component.recentJobs = component.recentJobs.slice(0, 2);
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();

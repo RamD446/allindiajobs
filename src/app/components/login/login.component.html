@@ -141,3 +141,4 @@
   </main>
 </ng-template>
   <ng-template #authCheck><div class="portal-loading-state" role="status" aria-live="polite"><span class="spinner-grow spinner-grow-sm" aria-hidden="true"></span><span class="visually-hidden">Loading...</span><span>Checking sign-in...</span></div></ng-template>
+<app-about-free-job-card *ngIf="!authLoading && (!user || !isLoading)"></app-about-free-job-card>

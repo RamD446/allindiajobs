@@ -11,7 +11,7 @@
   flex: 1;
 }
 
-.whatsapp-float-button, .scroll-top-button {
+.whatsapp-float-button {
   align-items: center;
   bottom: 22px;
   box-shadow: 0 4px 14px rgba(0, 0, 0, .24);
@@ -38,21 +38,8 @@
 .whatsapp-float-button i { font-size: 22px; }
 .whatsapp-float-button:hover { background: #146f3d; color: #fff; }
 
-.scroll-top-button {
-  background: #e84c7c;
-  border: 2px solid #fff;
-  border-radius: 50%;
-  color: #fff;
-  cursor: pointer;
-  font-size: 21px;
-  height: 48px;
-  padding: 0;
-  width: 48px;
-}
-
-.scroll-top-button:hover { background: #cf3565; }
-.whatsapp-float-button:focus-visible, .scroll-top-button:focus-visible { outline: 3px solid #16466b; outline-offset: 3px; }
+.whatsapp-float-button:focus-visible { outline: 3px solid #16466b; outline-offset: 3px; }
 
 @media (max-width: 650px) {
-  .whatsapp-float-button, .scroll-top-button { bottom: 16px; right: 16px; }
+  .whatsapp-float-button { bottom: 16px; right: 16px; }
 }

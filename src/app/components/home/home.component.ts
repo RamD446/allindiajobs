@@ -23,6 +23,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   topJobIds: string[] = [];
   topJobs: Job[] = [];
   loading = true;
+  isCategoryPage = false;
   error = '';
   query = '';
   appliedQuery = '';
@@ -38,6 +39,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.routeSubscription = combineLatest([this.route.paramMap, this.route.queryParamMap]).subscribe(([routeParams, params]) => {
+      this.isCategoryPage = routeParams.has('category');
       this.query = params.get('q') || '';
       this.appliedQuery = this.query.trim();
       const category = routeParams.get('category') || params.get('category');

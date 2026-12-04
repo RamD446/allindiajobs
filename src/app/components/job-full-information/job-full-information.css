@@ -42,16 +42,20 @@
 .video-help a { color: #1565c0; }
 .eyebrow { color: #687581; font-size: 9px; font-weight: 750; letter-spacing: 1.2px; margin: 0 0 8px; }
 .detail-section h2, .related-sidebar h2 { font: 400 22px/1.2 Georgia, 'Times New Roman', serif; margin: 0; }
-.notification-heading { margin: 20px 0 0; overflow-wrap: anywhere; }
-.notification-heading a { align-items: center; background: #ffd1b3; border: 1px solid #f2a779; border-left: 4px solid #f2a779; border-radius: 4px; color: #202a34; display: grid; gap: 4px 12px; grid-template-columns: minmax(0, 1fr) auto; padding: 12px 14px; text-decoration: none; }
-.read-also-label { color: #536258; font: 700 9px/1.3 Arial, sans-serif; letter-spacing: 1px; }
-.read-also-title { color: #16466b; font: 700 14px/1.4 Georgia, 'Times New Roman', serif; }
-.notification-heading a > i { color: #16466b; grid-column: 2; grid-row: 1 / span 2; }
-.notification-heading a:focus-visible { text-decoration: underline; }
+.notification-heading { margin: 20px 0 0; }
+.notification-heading a { align-items: center; background: #f2f8ff; border: 1px solid #c8dff5; border-left: 4px solid #1565c0; border-radius: 5px; display: grid; gap: 6px 12px; grid-template-columns: minmax(0, 1fr) 32px; padding: 14px 16px; text-decoration: none; }
+.read-also-label { color: #1565c0; font: 700 10px/1.3 Arial, sans-serif; grid-column: 1; letter-spacing: 1px; }
+.read-also-title { color: #16466b; font: 700 14px/1.45 Georgia, 'Times New Roman', serif; grid-column: 1; overflow-wrap: anywhere; }
+.notification-heading a > i { align-items: center; background: #dcecfb; border-radius: 50%; color: #16466b; display: flex; font-size: 15px; grid-column: 2; grid-row: 1 / span 2; height: 32px; justify-content: center; width: 32px; }
+.notification-heading a:hover { background: #e8f3ff; border-color: #83bdf3; border-left-color: #1565c0; }
+.notification-heading a:hover .read-also-title { text-decoration: underline; text-underline-offset: 3px; }
+.notification-heading a:focus-visible { outline: 3px solid #16466b; outline-offset: 3px; }
 .rich-text { color: #4e5b51; font-size: 12px; line-height: 1.85; margin: 14px 0 0; overflow-wrap: anywhere; white-space: pre-line; }
+.job-description { margin-top: 0; }
 .rich-text p { margin: 0 0 8px; }
 .rich-text p:last-child { margin-bottom: 0; }
 .info-table { border-collapse: collapse; margin: 17px 0 0; table-layout: fixed; width: 100%; }
+.job-glance-table { margin-top: 0; }
 .info-table th, .info-table td { border: 1px solid #d6e0e8; font-size: 11px; overflow-wrap: anywhere; padding: 10px 12px; text-align: left; vertical-align: top; }
 .info-table th { background: #eef4f8; color: #435b6e; font-weight: 650; width: 34%; }
 .detail-action-links { align-items: center; border-top: 1px solid #d9e0e7; display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin: 20px 0 4px; padding-top: 18px; }
@@ -62,7 +66,7 @@
 .company-chip { background: #1565c0; border: 1px solid #1565c0; border-radius: 4px; color: #fff; cursor: pointer; font-size: 10px; font-weight: 650; padding: 7px 10px; }
 .company-chip:hover, .company-chip:focus-visible { background: #0f4f99; border-color: #0f4f99; color: #fff; }
 .related-sidebar { align-self: start; padding: 17px; }
-.related-sidebar h2 { font-size: 20px; margin-bottom: 12px; }
+.related-sidebar h2 { background: #1565c0; border-radius: 4px; color: #fff; font-size: 20px; margin-bottom: 12px; padding: 10px 12px; }
 .related-job { align-items: center; border-top: 1px solid #d9e0e7; display: flex; gap: 8px; justify-content: space-between; padding: 10px 0; }
 .related-job-link { align-items: flex-start; color: #202a34; display: flex; flex: 1; gap: 7px; min-width: 0; text-decoration: none; }
 .related-job-link > i { color: #1565c0; flex: 0 0 12px; font-size: 11px; line-height: 1.6; }
@@ -71,7 +75,7 @@
 .related-job-copy small { color: #687581; font-size: 8px; line-height: 1.4; }
 .related-job-link:hover strong { color: #16466b; }
 .all-jobs-link, .primary-link { color: #16466b; font-size: 11px; font-weight: 700; text-decoration: none; }
-.all-jobs-link { border-top: 1px solid #d9e0e7; display: block; padding-top: 13px; }
+.all-jobs-link { border-top: 1px solid #d9e0e7; display: block; padding-top: 13px; text-align: center; }
 .detail-state { align-items: flex-start; display: flex; flex-direction: column; justify-content: center; margin: 0 auto; min-height: 55vh; max-width: 650px; padding: 50px 28px; }
 .detail-state h1 { font: 400 36px Georgia, 'Times New Roman', serif; margin: 0 0 18px; }
 

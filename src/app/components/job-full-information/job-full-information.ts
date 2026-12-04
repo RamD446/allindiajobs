@@ -8,12 +8,11 @@ import { Subscription } from 'rxjs';
 import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
-import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, RouterModule, AboutFreeJobCardComponent],
+  imports: [CommonModule, RouterModule],
   templateUrl: './job-full-information.html',
   styleUrl: './job-full-information.css'
 })

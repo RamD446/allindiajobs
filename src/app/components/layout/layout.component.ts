@@ -12,7 +12,6 @@ import { FooterComponent } from '../footer/footer.component';
 })
 export class LayoutComponent {
   showWhatsAppButton = true;
-  showScrollTopButton = false;
   private lastScrollY = 0;
 
   @HostListener('window:scroll')
@@ -20,18 +19,11 @@ export class LayoutComponent {
     const scrollY = Math.max(0, window.scrollY);
     if (scrollY === 0) {
       this.showWhatsAppButton = true;
-      this.showScrollTopButton = false;
     } else if (scrollY > this.lastScrollY) {
       this.showWhatsAppButton = false;
-      this.showScrollTopButton = true;
     } else if (scrollY < this.lastScrollY) {
       this.showWhatsAppButton = true;
-      this.showScrollTopButton = false;
     }
     this.lastScrollY = scrollY;
-  }
-
-  scrollToTop(): void {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 }

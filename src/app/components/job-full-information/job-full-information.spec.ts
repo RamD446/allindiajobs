@@ -38,8 +38,22 @@ describe('Job detail video', () => {
     };
     fixture.detectChanges();
 
-    expect(fixture.nativeElement.textContent).toContain('THE OPPORTUNITY');
+    expect(fixture.nativeElement.textContent).not.toContain('THE OPPORTUNITY');
     expect(fixture.nativeElement.querySelector('.detail-main > .detail-section .rich-text')?.textContent).toBe('Role details');
+  });
+
+  it('shows job information without the glance label', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    fixture.componentInstance.loading = false;
+    fixture.componentInstance.job = {
+      id: 'job', title: 'Analyst', company: 'Bank', description: '', createdDate: '',
+      fullInformationTableFormat: 'Location: Hyderabad'
+    };
+    fixture.detectChanges();
+
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('table[aria-label="Job information"]')?.textContent).toContain('Hyderabad');
+    expect(element.textContent).not.toContain('JOB GLANCE');
   });
 
   it('omits comments and recent-opening Apply links', () => {
@@ -58,6 +72,8 @@ describe('Job detail video', () => {
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('.comments-section')).toBeNull();
     expect(element.textContent).not.toContain('JOIN THE CONVERSATION');
+    expect(element.textContent).not.toContain('KEEP EXPLORING');
+    expect(element.querySelector('.related-sidebar h2')?.textContent).toBe('Recent openings');
     expect(element.querySelector('.related-job-link')?.textContent).toContain('Recent opening');
     expect(element.querySelector('.related-apply-link')).toBeNull();
   });

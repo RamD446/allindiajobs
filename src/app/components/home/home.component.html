@@ -56,13 +56,13 @@
 
       <aside class="browse-sidebar">
         <section class="side-section" id="government">
-          <p class="eyebrow">LATEST UPDATES</p><h2>Recent government jobs</h2>
+          <h2>Recent government jobs</h2>
           <a class="sidebar-job" *ngFor="let job of recentGovernmentJobs" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
           <p *ngIf="!recentGovernmentJobs.length" class="sidebar-empty">No recent listings.</p>
           <button class="side-link" type="button" (click)="filterSidebar('Government Jobs')">More government jobs →</button>
         </section>
         <section class="side-section walkin-section" id="walk-ins">
-          <p class="eyebrow">MEET THEM IN PERSON</p><h2>Recent walk-ins</h2>
+          <h2>Recent walk-ins</h2>
           <a class="sidebar-job" *ngFor="let job of recentWalkIns" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
           <p *ngIf="!recentWalkIns.length" class="sidebar-empty">No recent walk-ins.</p>
           <button class="side-link" type="button" (click)="filterSidebar('Walk-ins')">More walk-ins →</button>
@@ -71,4 +71,4 @@
     </div>
   </section>
 </main>
-<app-about-free-job-card *ngIf="!loading"></app-about-free-job-card>
+<app-about-free-job-card *ngIf="!loading && !isCategoryPage"></app-about-free-job-card>

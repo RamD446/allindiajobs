@@ -6,7 +6,7 @@ import { JobFullInformation } from '../../job-full-information/job-full-informat
 import { CareerLinksComponent } from '../../career-links/career-links.component';
 import { LoginComponent } from '../../login/login.component';
 
-describe('Free Job Information card loading', () => {
+describe('Free Job Information card visibility', () => {
   beforeEach(async () => {
     vi.spyOn(HomeComponent.prototype, 'ngOnInit').mockImplementation(() => {});
     vi.spyOn(JobFullInformation.prototype, 'ngOnInit').mockImplementation(() => {});
@@ -33,37 +33,27 @@ describe('Free Job Information card loading', () => {
     const card = update(fixture).querySelector('.about-free-job-card');
     expect(card?.querySelector('h2')?.textContent).toBe('What is Free Job Information?');
     expect(card?.textContent).toContain('FreeJobAlert');
+    fixture.componentInstance.isCategoryPage = true;
+    expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
+    fixture.componentInstance.isCategoryPage = false;
+    expect(update(fixture).querySelector('.about-free-job-card')).not.toBeNull();
   });
 
-  it('hides the job card again when another job starts loading', () => {
+  it('does not show the card on a job details page', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
-    expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
     fixture.componentInstance.loading = false;
-    expect(update(fixture).querySelector('.about-free-job-card')).not.toBeNull();
-    fixture.componentInstance.loading = true;
     expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
   });
 
-  it('shows the career card after loading ends, including on error', () => {
+  it('does not show the card on the career links page', () => {
     const fixture = TestBed.createComponent(CareerLinksComponent);
-    expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
-    fixture.componentInstance.error = 'Career links are unavailable';
     fixture.componentInstance.loading = false;
-    expect(update(fixture).querySelector('.about-free-job-card')).not.toBeNull();
+    expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
   });
 
-  it('waits for sign-in status and signed-in jobs before showing the login card', () => {
+  it('does not show the card on the login page', () => {
     const fixture = TestBed.createComponent(LoginComponent);
-    expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
     fixture.componentInstance.authLoading = false;
-    expect(update(fixture).querySelector('.about-free-job-card')).not.toBeNull();
-    fixture.componentInstance.user = { email: 'test@example.test' } as NonNullable<LoginComponent['user']>;
-    fixture.componentInstance.isLoading = true;
     expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
-    fixture.componentInstance.isLoading = false;
-    expect(update(fixture).querySelector('.about-free-job-card')).not.toBeNull();
-    fixture.componentInstance.user = null;
-    fixture.componentInstance.isLoading = true;
-    expect(update(fixture).querySelector('.about-free-job-card')).not.toBeNull();
   });
 });

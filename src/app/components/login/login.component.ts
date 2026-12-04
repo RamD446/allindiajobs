@@ -9,7 +9,6 @@ import { auth, db } from '../../../config/firebase.config';
 import { GOVERNMENT_JOB_TYPES, Job, PRIVATE_JOB_TYPES } from '../../models/job.model';
 import { TiptapEditorComponent } from '../shared/tiptap-editor/tiptap-editor.component';
 import { youtubeEmbedUrl } from '../../utils/youtube';
-import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 
 interface CareerLink {
   id: string;
@@ -41,7 +40,7 @@ function emptyDraft(): Job {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent, AboutFreeJobCardComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })

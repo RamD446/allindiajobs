@@ -135,7 +135,7 @@
       <label><span>Email address</span><input type="email" autocomplete="username" [(ngModel)]="email" name="email" placeholder="you@example.com" required></label>
       <label><span>Password</span><input type="password" autocomplete="current-password" [(ngModel)]="password" name="password" placeholder="Enter your password" required></label>
       <p *ngIf="loginError" class="form-error" role="alert">{{ loginError }}</p>
-      <button class="primary-button login-submit" type="submit" [disabled]="isLoading"><span *ngIf="isLoading" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>{{ isLoading ? 'Signing in...' : 'Sign in to dashboard →' }}</button>
+      <button class="primary-button login-submit" type="submit" [disabled]="isLoading || !email?.trim()"><span *ngIf="isLoading" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>{{ isLoading ? 'Signing in...' : 'Sign in to dashboard →' }}</button>
       <p class="login-note">Use your registered Firebase admin account.</p>
     </form>
   </main>

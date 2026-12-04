@@ -49,7 +49,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   user: User | null = null;
   authLoading = true;
   isLoading = false;
-  email = '';
+  email: string | null = '';
   password = '';
   loginError = '';
   jobs: Job[] = [];
@@ -187,7 +187,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.isLoading = true;
     try {
       await setPersistence(auth, browserSessionPersistence);
-      await signInWithEmailAndPassword(auth, this.email.trim(), this.password);
+      await signInWithEmailAndPassword(auth, this.email?.trim() || '', this.password);
     } catch (error) {
       const code = typeof error === 'object' && error !== null && 'code' in error ? String(error.code) : '';
       if (['auth/invalid-credential', 'auth/invalid-login-credentials', 'auth/user-not-found', 'auth/wrong-password'].includes(code)) this.loginError = 'Invalid email or password. Please try again.';

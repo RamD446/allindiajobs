@@ -25,6 +25,27 @@ describe('LoginComponent job editor', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it('disables sign-in for an empty email or while signing in', () => {
+    const fixture = TestBed.createComponent(LoginComponent);
+    const component = fixture.componentInstance;
+    component.authLoading = false;
+    fixture.detectChanges();
+    const button: HTMLButtonElement = fixture.nativeElement.querySelector('.login-submit');
+    expect(button.disabled).toBe(true);
+
+    for (const email of [null, '   ', 'publisher@example.test']) {
+      component.email = email;
+      fixture.changeDetectorRef.markForCheck();
+      fixture.detectChanges();
+      expect(button.disabled).toBe(!email?.trim());
+    }
+
+    component.isLoading = true;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+  });
+
   async function createEditor() {
     const fixture = TestBed.createComponent(LoginComponent);
     const component = fixture.componentInstance;

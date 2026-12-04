@@ -93,6 +93,23 @@ describe('Home category routes', () => {
     expect(element.querySelector('[aria-label="View job details"]')).toBeNull();
   });
 
+  it('shows recent walk-ins only when at least one exists', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [governmentJob];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('#walk-ins')).toBeNull();
+
+    component.jobs = [governmentJob, privateJob];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+    const walkIns = harness.routeNativeElement?.querySelector('#walk-ins');
+    expect(walkIns?.querySelector('.sidebar-job')?.textContent).toContain('Engineer');
+    expect(walkIns?.querySelector('.side-link')).not.toBeNull();
+  });
+
   it('shows a fire icon, title and available post count in each Top 6 card', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);

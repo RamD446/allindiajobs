@@ -29,17 +29,12 @@
 .top-job-link strong { color: #202a34; font-size: 11px; font-weight: 700; line-height: 1.35; overflow-wrap: anywhere; }
 .top-job-link strong .bi-fire { color: #b53c1c; margin-right: 5px; }
 .top-job-link:hover strong { text-decoration: underline; text-underline-offset: 2px; }
-.jobs-toolbar { align-items: center; color: #687581; display: flex; font-size: 10px; justify-content: space-between; min-height: 48px; }
+.job-listings-card { background: #fff; border: 1px solid #d9e0e7; border-radius: 5px; padding: 12px; }
+.job-listings-card h2 { background: #1565c0; border-radius: 4px; color: #fff; font: 16px/1.2 Georgia, 'Times New Roman', serif; margin: 0 0 12px; padding: 10px 12px; }
 .job-table-scroll { overflow-x: auto; }
-.job-table { background: transparent; border-collapse: separate; border-spacing: 0 8px; min-width: 790px; table-layout: fixed; width: 100%; }
+.job-table { background: transparent; border-collapse: collapse; table-layout: fixed; width: 100%; }
 .job-table th { background: #edf1f4; color: #536258; font-size: 9px; font-weight: 700; padding: 10px; text-align: left; }
-.job-table td { border: 1px solid #c8dff5; border-radius: 4px; color: #536258; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; padding: 9px 10px; vertical-align: middle; }
-.job-table tbody tr:nth-child(6n + 1) td { background: #f2f8ff; border-color: #c8dff5; }
-.job-table tbody tr:nth-child(6n + 2) td { background: #f3faf2; border-color: #d0e6c9; }
-.job-table tbody tr:nth-child(6n + 3) td { background: #fff8f1; border-color: #f1dac6; }
-.job-table tbody tr:nth-child(6n + 4) td { background: #f8f4ff; border-color: #ddd2f3; }
-.job-table tbody tr:nth-child(6n + 5) td { background: #fffbee; border-color: #eee2b8; }
-.job-table tbody tr:nth-child(6n) td { background: #eff9f7; border-color: #c5e5df; }
+.job-table td { border-top: 1px solid #d9e0e7; color: #536258; font-size: 10px; line-height: 1.4; overflow-wrap: anywhere; padding: 12px 10px; vertical-align: middle; }
 .job-table tbody tr:hover td { background: #f8fafb; }
 .job-table .job-title-column { width: 100%; }
 .job-table-identity { align-items: center; display: flex; gap: 9px; min-width: 0; }

@@ -37,8 +37,8 @@ The header menu and footer Quick links show All latest notifications, an
 expandable Job types group with the six options, and an expandable Fresher &
 experienced jobs group.
 The experience group offers Fresher, Experienced, and Fresher & Experienced;
-the last option requires both experience types, and these filters show Career
-listings. Official Career Links and footer Publisher sign in remain available.
+the last option requires both experience types, and these filters cover all job
+types. Official Career Links and footer Publisher sign in remain available.
 The drawer scrolls to keep all links accessible on mobile.
 The header stays at the top of the viewport when scrolling in either direction.
 Internal footer links also scroll to the top, including links to the current page.

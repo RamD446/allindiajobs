@@ -302,7 +302,7 @@ describe('Home category routes', () => {
     expect(rows[2].querySelector('.post-count')).toBeNull();
   });
 
-  it('filters each of the six job types and Career experience links', async () => {
+  it('filters each of the six job types and experience links', async () => {
     const harness = await RouterTestingHarness.create();
     const jobs: Job[] = [
       currentJob,
@@ -321,7 +321,7 @@ describe('Home category routes', () => {
       ['results', ['results']],
       ['recent-walk-ins', ['walk-in']],
       ['it-jobs', ['career', 'career-experienced']],
-      ['private-freshers', ['career']],
+      ['private-freshers', ['career', 'walk-in']],
       ['private-experienced', ['career-experienced']]
     ] as const) {
       const component = await harness.navigateByUrl(`/jobcategories/${slug}`, HomeComponent);
@@ -340,12 +340,15 @@ describe('Home category routes', () => {
       { ...careerJob, id: 'both', experience: 'Freshers, Experienced' },
       { ...careerJob, id: 'both-singular', experience: 'fresher & experienced' },
       { ...careerJob, id: 'no-experience', experience: '' },
-      { ...currentJob, experience: 'Freshers, Experienced' }
+      { ...currentJob, experience: 'Freshers, Experienced' },
+      { ...walkInJob, experience: 'Fresher' }
     ];
     for (const [slug, ids] of [
-      ['private-freshers-experienced', ['both', 'both-singular']],
-      ['private-freshers', ['career', 'both', 'both-singular']],
-      ['private-experienced', ['experienced', 'both', 'both-singular']]
+      ['private-freshers-experienced', ['both', 'both-singular', 'current']],
+      ['private-freshers', ['career', 'both', 'both-singular', 'current', 'walk-in']],
+      ['private-experienced', ['experienced', 'both', 'both-singular', 'current']],
+      ['freshers', ['career', 'both', 'both-singular', 'current', 'walk-in']],
+      ['experienced', ['experienced', 'both', 'both-singular', 'current']]
     ] as const) {
       const component = await harness.navigateByUrl(`/jobcategories/${slug}`, HomeComponent);
       component.jobs = jobs;

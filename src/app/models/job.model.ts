@@ -120,9 +120,9 @@ export const JOB_TYPE_FILTERS: JobFilterCategory[] = JOB_TYPES.map((jobType) => 
 }));
 
 export const EXPERIENCE_JOB_FILTERS: JobFilterCategory[] = [
-  { label: 'Fresher', slug: 'private-freshers', jobType: 'Career', experience: 'Fresher' },
-  { label: 'Experienced', slug: 'private-experienced', jobType: 'Career', experience: 'Experienced' },
-  { label: 'Fresher & Experienced', slug: 'private-freshers-experienced', jobType: 'Career', experience: 'Fresher, Experienced' }
+  { label: 'Fresher', slug: 'private-freshers', experience: 'Fresher' },
+  { label: 'Experienced', slug: 'private-experienced', experience: 'Experienced' },
+  { label: 'Fresher & Experienced', slug: 'private-freshers-experienced', experience: 'Fresher, Experienced' }
 ];
 
 export const JOB_FILTER_CATEGORIES: JobFilterCategory[] = [

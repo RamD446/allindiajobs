@@ -191,7 +191,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
     if (this.filter === 'All jobs') return true;
     if (this.filter === 'Freshers' || this.filter === 'Experienced') {
-      return job.jobType === 'Career' && (job.experience || '').toLowerCase().includes(this.filter.toLowerCase());
+      const experience = this.filter === 'Freshers' ? 'fresher' : 'experienced';
+      return (job.experience || '').toLowerCase().includes(experience);
     }
     return job.jobType === this.filter;
   }

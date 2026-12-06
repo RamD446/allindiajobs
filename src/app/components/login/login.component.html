@@ -3,7 +3,7 @@
     <header class="admin-heading"><div><p class="eyebrow">PUBLISHER WORKSPACE:</p><p [title]="user.email || ''">Signed in as <strong>{{ user.email }}</strong></p></div><button class="secondary-button" type="button" (click)="logout()">Sign out</button></header>
     <nav class="admin-tabs" aria-label="Dashboard sections"><button type="button" [class.active]="activeTab === 'jobs'" [attr.aria-current]="activeTab === 'jobs' ? 'page' : null" (click)="activeTab = 'jobs'">Jobs</button><button type="button" [class.active]="activeTab === 'topJobs'" [attr.aria-current]="activeTab === 'topJobs' ? 'page' : null" (click)="activeTab = 'topJobs'">Top 6 Jobs</button><button type="button" [class.active]="activeTab === 'careerLinks'" [attr.aria-current]="activeTab === 'careerLinks' ? 'page' : null" (click)="activeTab = 'careerLinks'">Official Career Links</button></nav>
     <ng-container *ngIf="activeTab === 'jobs'">
-    <div class="admin-summary"><strong>{{ jobs.length }}</strong><span>published listings</span><i></i><span>Manage the live freejob-info feed</span></div>
+    <div class="admin-summary"><strong>{{ jobs.length }}</strong><span>published listings</span><i></i><span>Manage Free Job Updates listings</span></div>
     <div class="admin-toolbar"><div class="admin-controls"><label class="visually-hidden" for="admin-search">Search jobs</label><input id="admin-search" [(ngModel)]="search" (ngModelChange)="page = 1" placeholder="Search title or company"><label class="visually-hidden" for="admin-type">Filter by job type</label><select id="admin-type" [(ngModel)]="filter" (ngModelChange)="page = 1"><option>All job types</option><option *ngFor="let type of jobTypes">{{ type }}</option></select></div><div class="admin-actions"><label class="secondary-button import-button"><span *ngIf="importing" class="spinner-grow spinner-grow-sm" role="status" aria-hidden="true"></span>{{ importing ? 'Importing...' : 'Import XLS' }}<input type="file" accept=".xls,.xlsx" (change)="importJobs($event)" [disabled]="importing"></label><button class="secondary-button" type="button" (click)="exportJobs()">Export XLS</button><button class="primary-button" type="button" (click)="startCreate()">+ Create job</button></div></div>
     </ng-container>
     <div *ngIf="notice" class="toast show admin-toast" [ngClass]="'text-bg-' + (noticeType === 'success' ? 'success' : noticeType === 'error' ? 'danger' : 'primary')" role="status" aria-live="polite" aria-atomic="true">
@@ -130,7 +130,7 @@
 
 <ng-template #loginView>
   <main class="login-page" *ngIf="!authLoading; else authCheck">
-    <section class="login-intro"><p class="eyebrow">PUBLISHER ACCESS</p><h1>Welcome<br><em>back.</em></h1><p>Sign in to manage freejob-info listings.</p><a routerLink="/">← Back to job listings</a></section>
+    <section class="login-intro"><p class="eyebrow">PUBLISHER ACCESS</p><h1>Welcome<br><em>back.</em></h1><p>Sign in to manage Free Job Updates listings.</p><a routerLink="/">← Back to job listings</a></section>
     <form class="login-form" (ngSubmit)="login()"><div class="login-form-heading"><span class="login-shield">FJ</span><div><p class="eyebrow">ADMINISTRATOR</p><h2>Sign in</h2></div></div>
       <label><span>Email address</span><input type="email" autocomplete="username" [(ngModel)]="email" name="email" placeholder="you@example.com" required></label>
       <label><span>Password</span><input type="password" autocomplete="current-password" [(ngModel)]="password" name="password" placeholder="Enter your password" required></label>

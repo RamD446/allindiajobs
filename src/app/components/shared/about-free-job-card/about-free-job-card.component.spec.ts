@@ -6,7 +6,7 @@ import { JobFullInformation } from '../../job-full-information/job-full-informat
 import { CareerLinksComponent } from '../../career-links/career-links.component';
 import { LoginComponent } from '../../login/login.component';
 
-describe('Free Job Information card visibility', () => {
+describe('Free Job Updates card visibility', () => {
   beforeEach(async () => {
     vi.spyOn(HomeComponent.prototype, 'ngOnInit').mockImplementation(() => {});
     vi.spyOn(JobFullInformation.prototype, 'ngOnInit').mockImplementation(() => {});
@@ -31,8 +31,8 @@ describe('Free Job Information card visibility', () => {
     expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
     fixture.componentInstance.loading = false;
     const card = update(fixture).querySelector('.about-free-job-card');
-    expect(card?.querySelector('h2')?.textContent).toBe('What is Free Job Information?');
-    expect(card?.textContent).toContain('FreeJobAlert');
+    expect(card?.querySelector('h2')?.textContent).toBe('About Free Job Updates');
+    expect(card?.textContent).toContain('Free Job Updates');
     fixture.componentInstance.isCategoryPage = true;
     expect(update(fixture).querySelector('.about-free-job-card')).toBeNull();
     fixture.componentInstance.isCategoryPage = false;

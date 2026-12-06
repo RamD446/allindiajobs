@@ -24,8 +24,8 @@ export class InfoPageComponent implements OnInit {
     'about-us': {
       title: 'About Us',
       content: `
-        <h3>About All India Jobs</h3>
-        <p>All India Jobs is an independent job information platform focused on helping candidates discover verified openings quickly. We gather publicly available opportunities from official company career pages and present them in a clean, easy-to-read format.</p>
+        <h3>About Free Job Updates</h3>
+        <p>Free Job Updates is an independent job information platform focused on helping candidates discover verified openings quickly. We gather publicly available opportunities from official company career pages and present them in a clean, easy-to-read format.</p>
         
         <h4>What We Do</h4>
         <ul>
@@ -53,7 +53,7 @@ export class InfoPageComponent implements OnInit {
       content: `
         <p>For questions, corrections, or business inquiries, please reach out through the contact details below.</p>
         <p><strong>Email:</strong> <a href="mailto:Ramana9000r@gmail.com">Ramana9000r@gmail.com</a></p>
-        <p><strong>Website:</strong> <a href="https://allindajobs.com">https://allindajobs.com</a></p>
+        <p><strong>Website:</strong> <a href="https://www.freejobupdates.com">https://www.freejobupdates.com</a></p>
         <p>Our team usually responds within 24 to 48 hours.</p>
       `
     },
@@ -90,7 +90,7 @@ export class InfoPageComponent implements OnInit {
     'disclaimer': {
       title: 'Disclaimer',
       content: `
-        <p>All India Jobs is an informational platform only. We do not offer jobs directly, conduct interviews, or process candidate applications.</p>
+        <p>Free Job Updates is an informational platform only. We do not offer jobs directly, conduct interviews, or process candidate applications.</p>
         <p>We never demand money for jobs, referrals, registrations, or placement support.</p>
         <p>Candidates are strongly advised to verify every detail on the official employer website before applying. Final recruitment decisions are solely made by the respective companies.</p>
         <p>Contact: <a href="mailto:Ramana9000r@gmail.com">Ramana9000r@gmail.com</a></p>
@@ -100,7 +100,7 @@ export class InfoPageComponent implements OnInit {
     'terms-and-conditions': {
       title: 'Terms and Conditions',
       content: `
-        <p>By accessing <a href="https://allindajobs.com">https://allindajobs.com</a>, you agree to the following terms:</p>
+        <p>By accessing <a href="https://www.freejobupdates.com">https://www.freejobupdates.com</a>, you agree to the following terms:</p>
         <ul>
           <li>Use this website for lawful purposes only.</li>
           <li>Do not misuse job information for fraudulent or misleading activity.</li>
@@ -118,7 +118,7 @@ export class InfoPageComponent implements OnInit {
     'contact-us': 'Reach our team for updates, corrections, and support queries.',
     'privacy-policy': 'Understand how your data is handled while using our platform.',
     'disclaimer': 'Read this carefully before using any job information from this site.',
-    'terms-and-conditions': 'Rules and responsibilities for using All India Jobs services.'
+    'terms-and-conditions': 'Rules and responsibilities for using Free Job Updates.'
   };
 
   constructor(private route: ActivatedRoute, private sanitizer: DomSanitizer) {}
@@ -144,7 +144,7 @@ export class InfoPageComponent implements OnInit {
       this.content = 'Information about this site.';
     }
 
-    this.subtitle = this.subtitleMap[this.pageKey] || 'Essential information for All India Jobs users.';
+    this.subtitle = this.subtitleMap[this.pageKey] || 'Essential information for Free Job Updates users.';
     this.sanitizedContent = this.sanitizer.bypassSecurityTrustHtml(this.content);
 
     const iconData = this.iconMap[this.pageKey];

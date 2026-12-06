@@ -12,9 +12,10 @@ ng serve
 
 Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
 
-The default page title is "Free Job Information | All Latest Jobs". The search
-description, social sharing metadata, and website structured data use the same
-branding; the structured search URL uses the homepage `q` query parameter.
+The website branding is "Free Job Updates". Homepage SEO metadata, social
+sharing metadata, canonical URL, and website structured data use
+`https://www.freejobupdates.com/`; the structured search URL uses the homepage
+`q` query parameter.
 
 Category filters use `/jobcategories/<category>` URLs, such as
 `/jobcategories/government-jobs` and `/jobcategories/walk-ins`. Searches use the

@@ -1,6 +1,6 @@
 {
-  "name": "Freejob Information",
-  "short_name": "Freejob",
+  "name": "Free Job Updates",
+  "short_name": "Free Jobs",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",

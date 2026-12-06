@@ -2,9 +2,23 @@ import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { vi } from 'vitest';
 import { JobFullInformation } from './job-full-information';
+import { Job } from '../../models/job.model';
+
+const listeners = vi.hoisted(() => new Map<string, (snapshot: { val: () => unknown; exists: () => boolean }) => void>());
+
+vi.mock('firebase/database', () => ({
+  getDatabase: () => ({}),
+  ref: (_db: unknown, path: string) => ({ path }),
+  onValue: (reference: { path: string }, callback: (snapshot: { val: () => unknown; exists: () => boolean }) => void) => {
+    listeners.set(reference.path, callback);
+    return () => listeners.delete(reference.path);
+  },
+  runTransaction: async () => ({})
+}));
 
 describe('Job detail video', () => {
   beforeEach(async () => {
+    listeners.clear();
     vi.spyOn(JobFullInformation.prototype, 'ngOnInit').mockImplementation(() => {});
     await TestBed.configureTestingModule({
       imports: [JobFullInformation], providers: [provideRouter([])]
@@ -12,6 +26,102 @@ describe('Job detail video', () => {
   });
 
   afterEach(() => vi.restoreAllMocks());
+
+  it('shows creation date and author with icons above the share actions', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    const component = fixture.componentInstance;
+    component.loading = false;
+    component.job = {
+      id: 'job', title: 'Analyst', company: 'Bank', description: '', createdDate: '2026-12-06',
+      createdBy: 'FreeJobUpdates - Team', walkInDate: '2026-12-10', totalPosts: 5
+    };
+    fixture.detectChanges();
+    const heading: HTMLElement = fixture.nativeElement.querySelector('.detail-heading');
+    const company = heading.querySelector('.detail-company-line');
+    const facts = heading.querySelector('.detail-facts');
+    expect(company?.textContent).toContain('Bank');
+    expect(company?.textContent).toContain('Walk-in date:');
+    expect(company?.textContent).toContain('5 jobs');
+    expect(company?.querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
+    expect(facts?.nextElementSibling?.classList.contains('detail-heading-actions')).toBe(true);
+    expect(facts?.querySelector('.bi-calendar3[aria-hidden="true"]')).not.toBeNull();
+    expect(facts?.querySelector('.visually-hidden')?.textContent).toBe('Created date:');
+    expect(facts?.textContent).toContain('6 December 2026');
+    expect(facts?.querySelector('.bi-person[aria-hidden="true"]')).not.toBeNull();
+    expect(facts?.querySelectorAll('.visually-hidden')[1]?.textContent).toBe('Created by:');
+    expect(facts?.textContent).toContain('FreeJobUpdates - Team');
+    expect(heading.textContent).not.toContain('Posted:');
+    component.job.createdBy = '';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(heading.querySelector('.detail-facts .bi-person')).toBeNull();
+  });
+
+  it('shows active walk-ins and upcoming deadlines from all jobs in separate sidebar cards', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    const component = fixture.componentInstance;
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    component['loadJob']('current');
+    component.job = { id: 'current', title: 'Current', company: 'Bank', description: '', createdDate: '' };
+    component.loading = false;
+    const now = new Date();
+    const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+    const records: Record<string, object> = {};
+    for (let index = 0; index < 25; index++) {
+      records[`new-${index}`] = { title: `New ${index}`, company: 'Bank', description: '', createdDate: '2099-01-01' };
+    }
+    records['walk-in'] = { title: 'Walk-in', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Recent Walk-ins', walkInDate: today };
+    records['inactive'] = { title: 'Inactive', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Recent Walk-ins', walkInDate: today, status: 'Inactive' };
+    listeners.get('jobs')!({ val: () => records, exists: () => true });
+    fixture.detectChanges();
+
+    const sidebar = fixture.nativeElement.querySelector('.detail-sidebar') as HTMLElement;
+    const walkIns = sidebar.querySelector('#walk-ins');
+    const expiring = sidebar.querySelector('#expiring-jobs');
+    expect(walkIns?.previousElementSibling?.classList.contains('related-sidebar')).toBe(true);
+    expect(expiring?.previousElementSibling).toBe(walkIns);
+    expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
+    expect(walkIns?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/walk-in/walk-in');
+    expect(walkIns?.querySelector('footer a')?.getAttribute('href')).toBe('/jobcategories/recent-walk-ins');
+    expect(expiring?.querySelectorAll('.sidebar-job')).toHaveLength(1);
+    expect(expiring?.querySelector('.closing-date')?.textContent).toContain('Closes:');
+    expect(sidebar.textContent).not.toContain('Inactive');
+  });
+
+  it('shows a walk-in date range and retains single-date display', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    fixture.componentInstance.loading = false;
+    fixture.componentInstance.job = {
+      id: 'walk-in', title: 'Role', company: 'Bank', description: '', createdDate: '',
+      walkInDate: '2026-06-12', walkInEndDate: '2026-07-13'
+    };
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.detail-walkin-date')?.textContent).toContain('12/06/2026 to 13/07/2026');
+    fixture.componentInstance.job.walkInEndDate = '';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.detail-walkin-date')?.textContent).toContain('12 June 2026');
+  });
+
+  it('binds the company image and falls back to the selected icon or globe', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    fixture.componentInstance.loading = false;
+    fixture.componentInstance.job = {
+      id: 'job', title: 'Analyst', company: 'Bank', description: '', createdDate: '',
+      companyImage: 'https://example.test/logo.png', jobIcon: 'bi-bank'
+    };
+    fixture.detectChanges();
+    const badge = fixture.nativeElement.querySelector('.detail-heading .company-badge') as HTMLElement;
+    expect(badge.querySelector('img')?.getAttribute('src')).toBe('https://example.test/logo.png');
+    fixture.componentInstance.job.companyImage = '';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(badge.querySelector('.bi-bank')).not.toBeNull();
+    fixture.componentInstance.job.jobIcon = '';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(badge.querySelector('.bi-globe')).not.toBeNull();
+  });
 
   it.each([null, '', '   ', '<p></p>', '<p><br></p>'])(
     'hides the opportunity section when the description is empty (%s)',
@@ -75,6 +185,8 @@ describe('Job detail video', () => {
     expect(element.textContent).not.toContain('KEEP EXPLORING');
     expect(element.querySelector('.related-sidebar h2')?.textContent).toBe('Recent openings');
     expect(element.querySelector('.related-job-link')?.textContent).toContain('Recent opening');
+    expect(element.querySelector('.related-sidebar > .related-sidebar-body .related-job-link')?.getAttribute('href')).toBe('/job/recent/recent-opening');
+    expect(element.querySelector('.related-sidebar > footer .all-jobs-link')?.getAttribute('href')).toBe('/');
     expect(element.querySelector('.related-apply-link')).toBeNull();
   });
 
@@ -129,50 +241,20 @@ describe('Job detail video', () => {
     expect(notification.querySelector('strong')?.textContent).toBe('full notification');
   });
 
-  it('toggles full job information between English and Telugu when Telugu content exists', () => {
+  it('does not display legacy Telugu full notification content', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
     component.loading = false;
     component.job = {
       id: 'translated-job', title: 'Analyst', company: 'Bank', description: '', createdDate: '',
-      fullJobInformation: '<p>English details</p>',
       teluguJobFullInformation: '<p>తెలుగు ఉద్యోగ వివరాలు</p>'
-    };
+    } as Job;
     fixture.detectChanges();
 
-    const element: HTMLElement = fixture.nativeElement;
-    const toggle = element.querySelector<HTMLButtonElement>('.language-toggle-button')!;
-    const information = element.querySelector<HTMLElement>('.full-job-information')!;
-    expect(toggle.textContent).toContain('View in Telugu');
-    expect(information.textContent).toBe('English details');
-
-    toggle.click();
-    fixture.detectChanges();
-    expect(toggle.textContent).toContain('View in English');
-    expect(information.textContent).toBe('తెలుగు ఉద్యోగ వివరాలు');
-
-    toggle.click();
-    fixture.detectChanges();
-    expect(information.textContent).toBe('English details');
+    expect(fixture.nativeElement.querySelector('.language-toggle-button')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.full-job-information')).toBeNull();
+    expect(fixture.nativeElement.textContent).not.toContain('తెలుగు ఉద్యోగ వివరాలు');
   });
-
-  it.each([null, '', '   ', '<p></p>', '<p><br></p>'])(
-    'hides the Telugu toggle when Telugu full information is empty (%s)',
-    (teluguJobFullInformation) => {
-      const fixture = TestBed.createComponent(JobFullInformation);
-      const component = fixture.componentInstance;
-      component.loading = false;
-      component.job = {
-        id: 'english-only-job', title: 'Analyst', company: 'Bank', description: '', createdDate: '',
-        fullJobInformation: '<p>English details</p>',
-        teluguJobFullInformation
-      };
-      fixture.detectChanges();
-
-      expect(fixture.nativeElement.querySelector('.language-toggle-button')).toBeNull();
-      expect(fixture.nativeElement.querySelector('.full-job-information')?.textContent).toBe('English details');
-    }
-  );
 
   it('renders all three important links below the full information', () => {
     const fixture = TestBed.createComponent(JobFullInformation);

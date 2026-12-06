@@ -5,8 +5,7 @@ import { Router, RouterModule } from '@angular/router';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../../../config/firebase.config';
 import {
-  CATEGORY_ROUTE_PREFIX, GOVERNMENT_JOB_FILTERS, PRIVATE_JOB_FILTERS,
-  PRIVATE_HIRING_FILTERS, PRIVATE_EXPERIENCE_FILTERS
+  CATEGORY_ROUTE_PREFIX, EXPERIENCE_JOB_FILTERS, JOB_TYPE_FILTERS
 } from '../../models/job.model';
 
 @Component({
@@ -27,13 +26,10 @@ export class HeaderComponent implements OnInit, OnDestroy {
   private stopAuth: (() => void) | null = null;
   readonly categoryRoutePrefix = CATEGORY_ROUTE_PREFIX;
 
-  governmentOpen = false;
-  privateOpen = false;
+  jobTypesOpen = false;
   experienceOpen = false;
-  readonly governmentJobFilters = GOVERNMENT_JOB_FILTERS;
-  readonly privateJobFilters = PRIVATE_JOB_FILTERS;
-  readonly privateHiringFilters = PRIVATE_HIRING_FILTERS;
-  readonly privateExperienceFilters = PRIVATE_EXPERIENCE_FILTERS;
+  readonly jobTypeFilters = JOB_TYPE_FILTERS;
+  readonly experienceJobFilters = EXPERIENCE_JOB_FILTERS;
 
   constructor(private router: Router, private cdr: ChangeDetectorRef, private hostElement: ElementRef<HTMLElement>) {}
 

@@ -6,17 +6,20 @@ import { get, onValue, ref } from 'firebase/database';
 import { combineLatest, Subscription } from 'rxjs';
 import { db } from '../../../config/firebase.config';
 import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
+import { CompanyImageComponent } from '../shared/company-image/company-image.component';
+import { formatWalkInDate } from '../../utils/walk-in-date';
+import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
 import {
-  CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, GOVERNMENT_JOB_TYPES,
-  JOB_FILTER_CATEGORIES, Job, JobFilterCategory
+  CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, getJobLink, getJobTypeForLegacyCategory,
+  JOB_FILTER_CATEGORIES, Job, JobFilterCategory, normalizeJobRecord
 } from '../../models/job.model';
 
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, CompanyImageComponent],
   templateUrl: './home.component.html',
-  styleUrl: './home.component.css'
+  styleUrls: ['./home.component.css', '../shared/job-sidebar.css', '../shared/post-count.css']
 })
 export class HomeComponent implements OnInit, OnDestroy {
   jobs: Job[] = [];
@@ -30,6 +33,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   filter = 'All jobs';
   page = 1;
   readonly pageSize = 30;
+  readonly jobLink = getJobLink;
+  readonly formatWalkInDate = formatWalkInDate;
   private stopJobs: (() => void) | null = null;
   private stopTopJobs: (() => void) | null = null;
   private routeSubscription: Subscription | null = null;
@@ -44,15 +49,21 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.appliedQuery = this.query.trim();
       const category = routeParams.get('category') || params.get('category');
       this.activeCategory = JOB_FILTER_CATEGORIES.find((item) => item.slug === category);
+      if (!this.activeCategory && category) {
+        const legacyType = getJobTypeForLegacyCategory(category);
+        this.activeCategory = JOB_FILTER_CATEGORIES.find((item) => item.jobType === legacyType && !item.experience);
+      }
       this.filter = this.activeCategory?.label || this.filterFromQuery(category);
       this.page = 1;
       this.cdr.markForCheck();
     });
 
     const jobsRef = ref(db, 'jobs');
-    const updateJobs = (data: Record<string, Omit<Job, 'id'>> | null): void => {
-      this.jobs = data ? Object.entries(data).map(([id, job]) => ({ id, ...job })) : [];
+    const updateJobs = (data: Record<string, Record<string, unknown>> | null): void => {
+      this.jobs = data ? Object.entries(data).map(([id, job]) => normalizeJobRecord(id, job))
+        .filter((job) => job.status === 'Active') : [];
       this.jobs.sort((first, second) => this.createdTime(second) - this.createdTime(first));
+      this.page = Math.min(this.page, this.pageCount);
       this.updateTopJobs();
       this.loading = false;
       this.error = '';
@@ -112,21 +123,19 @@ export class HomeComponent implements OnInit, OnDestroy {
   get listingHeading(): string {
     if (this.appliedQuery) return 'Search results';
     if (this.activeCategory) return this.activeCategory.label;
-    switch (this.filter) {
-      case 'Government Jobs': return 'Latest government jobs';
-      case 'Walk-ins': return 'Latest walk-in jobs';
-      case 'Freshers': return 'Latest fresher jobs';
-      case 'Experienced': return 'Latest experienced jobs';
-      default: return 'All latest jobs';
-    }
+    return this.filter;
   }
 
-  get recentGovernmentJobs(): Job[] {
-    return this.jobs.filter((job) => job.jobType === 'Government Jobs').slice(0, 10);
+  get recentCurrentOpenings(): Job[] {
+    return this.jobs.filter((job) => job.jobType === 'Current Openings').slice(0, 10);
   }
 
   get recentWalkIns(): Job[] {
-    return this.jobs.filter((job) => job.walkInDrive === true || job.privateJobType === 'Walk-in').slice(0, 10);
+    return getRecentWalkIns(this.jobs);
+  }
+
+  get expiringJobs(): Array<{ job: Job; closingOn: string }> {
+    return getExpiringJobs(this.jobs);
   }
 
   applySearch(): void {
@@ -158,18 +167,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  jobLink(job: Job): string[] {
-    return ['/job', job.id, this.slug(job.title || '')];
-  }
-
-  jobImage(job: Job): string | null {
-    return this.imageSource(job.companyImage || '');
-  }
-
-  companyInitial(job: Job): string {
-    return (job.company || job.title || 'J').trim().charAt(0).toUpperCase();
-  }
-
   postedDate(value?: string): string {
     if (!value) return 'Recently posted';
     const date = new Date(value);
@@ -177,8 +174,8 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   private filterFromQuery(value: string | null): string {
-    if (value === 'government' || value === getCategoryRouteSlug('Government Jobs')) return 'Government Jobs';
-    if (value === 'walk-ins') return 'Walk-ins';
+    const legacyType = value ? getJobTypeForLegacyCategory(value) : null;
+    if (legacyType) return legacyType;
     if (value === 'freshers') return 'Freshers';
     if (value === 'experienced') return 'Experienced';
     return 'All jobs';
@@ -187,21 +184,16 @@ export class HomeComponent implements OnInit, OnDestroy {
   private matchesFilter(job: Job): boolean {
     if (this.activeCategory) {
       const category = this.activeCategory;
-      const sector = job.sector || (GOVERNMENT_JOB_TYPES.includes(job.jobType || '') ? 'Government' : 'Private');
-      if (sector !== category.sector) return false;
       if (category.jobType && job.jobType !== category.jobType) return false;
-      if (category.privateJobType) {
-        const hiringType = job.privateJobType || (job.walkInDrive || job.jobType === 'Walk-ins' ? 'Walk-in' : null);
-        if (hiringType !== category.privateJobType) return false;
-      }
       return !category.experience || category.experience.split(',').every((experience) =>
         (job.experience || '').toLowerCase().includes(experience.trim().toLowerCase())
       );
     }
     if (this.filter === 'All jobs') return true;
-    if (this.filter === 'Government Jobs') return job.sector === 'Government' || job.jobType === 'Government Jobs';
-    if (this.filter === 'Walk-ins') return job.walkInDrive === true || job.privateJobType === 'Walk-in' || job.jobType === 'Walk-ins';
-    return (job.experience || '').toLowerCase().includes(this.filter.toLowerCase());
+    if (this.filter === 'Freshers' || this.filter === 'Experienced') {
+      return job.jobType === 'Career' && (job.experience || '').toLowerCase().includes(this.filter.toLowerCase());
+    }
+    return job.jobType === this.filter;
   }
 
   private createdTime(job: Job): number {
@@ -213,14 +205,4 @@ export class HomeComponent implements OnInit, OnDestroy {
     return value.replace(/<br\s*\/?>/gi, ' ').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').trim();
   }
 
-  private imageSource(value: string): string | null {
-    const raw = value.trim();
-    const match = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
-    if (match?.[1]) return match[1];
-    return /^(https?:\/\/|data:image\/)/i.test(raw) ? raw : null;
-  }
-
-  private slug(value: string): string {
-    return value.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
-  }
 }

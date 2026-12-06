@@ -1,4 +1,5 @@
 import { Job } from '../models/job.model';
+import { formatWalkInDate } from './walk-in-date';
 
 export async function shareJobMessage(job: Job, url: string): Promise<string> {
   const title = job.title || 'Untitled opportunity';
@@ -10,7 +11,7 @@ export async function shareJobMessage(job: Job, url: string): Promise<string> {
     });
   };
   if (job.lastDateToApply) lines.push(`Apply by: ${dateLabel(job.lastDateToApply)}`);
-  if (job.walkInDate) lines.push(`Walk-in: ${dateLabel(job.walkInDate)}`);
+  if (job.walkInDate) lines.push(`Walk-in: ${formatWalkInDate(job.walkInDate, job.walkInEndDate, dateLabel)}`);
   lines.push('', 'Share with job seekers looking for their next opportunity.');
   const text = lines.join('\n');
 

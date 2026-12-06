@@ -36,6 +36,13 @@ describe('job sharing', () => {
     expect(writeText).toHaveBeenCalledWith(expectedMessage);
   });
 
+  it('shares the complete walk-in date range', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { share });
+    await shareJobMessage({ ...job, walkInDate: '2026-06-12', walkInEndDate: '2026-06-13' }, url);
+    expect(share.mock.calls[0][0].text).toContain('Walk-in: 12 to 13/06/2026');
+  });
+
   it('omits missing dates instead of displaying placeholders', async () => {
     const share = vi.fn().mockResolvedValue(undefined);
     vi.stubGlobal('navigator', { share });

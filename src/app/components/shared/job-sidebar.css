@@ -1,0 +1,14 @@
+.side-section { background: #fff; border: 1px solid #d9e0e7; border-radius: 5px; overflow: hidden; scroll-margin-top: 120px; }
+.side-section h2 { background: #1565c0; color: #fff; font: 16px/1.2 Georgia, 'Times New Roman', serif; margin: 0; padding: 10px 12px; }
+.side-section-body { padding: 0 12px; }
+.side-section-footer { border-top: 1px solid #d9e0e7; padding: 12px; }
+.sidebar-job { align-items: center; border-top: 1px solid #d9e0e7; display: grid; gap: 7px; grid-template-columns: 14px minmax(0, 1fr); padding: 9px 0; text-decoration: none; }
+.sidebar-job:first-child { border-top: 0; }
+.sidebar-job > i { color: #1565c0; font-size: 12px; }
+.sidebar-job-copy { display: grid; gap: 4px; min-width: 0; }
+.sidebar-job strong { color: #202a34; font-size: 10px; font-weight: 650; line-height: 1.4; overflow-wrap: anywhere; }
+.sidebar-job small, .sidebar-empty { color: #687581; font-size: 9px; }
+.closing-date { color: #b42318; }
+.sidebar-job:hover strong { color: #16466b; }
+.sidebar-empty { margin: 0; padding: 12px 0; }
+.side-link { align-items: center; background: #edf5fd; border: 1px solid #cfe0f0; border-radius: 4px; color: #16466b; cursor: pointer; display: flex; font-size: 10px; font-weight: 700; justify-content: center; margin: 0 auto; min-height: 34px; padding: 0 12px; text-decoration: none; width: fit-content; }

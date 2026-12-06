@@ -21,27 +21,29 @@ describe('Header category menu', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('expands and collapses the four government job type links', () => {
+  it('expands and collapses the six job type links', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.componentInstance.toggleCategories();
     fixture.detectChanges();
     const element: HTMLElement = fixture.nativeElement;
     const button = element.querySelectorAll<HTMLButtonElement>('.category-group-toggle')[0];
-    expect(element.querySelector('#government-job-menu')).toBeNull();
+    expect(element.querySelector('#job-type-menu')).toBeNull();
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-expanded')).toBe('true');
-    expect([...element.querySelectorAll('#government-job-menu a')].map((link) => ({
+    expect([...element.querySelectorAll('#job-type-menu a')].map((link) => ({
       text: link.textContent?.trim(), href: link.getAttribute('href')
     }))).toEqual([
-      { text: 'Current jobs', href: '/jobcategories/current-jobs' },
-      { text: 'Upcoming jobs', href: '/jobcategories/upcoming-jobs' },
+      { text: 'Current Openings', href: '/jobcategories/current-openings' },
+      { text: 'Upcoming Jobs', href: '/jobcategories/upcoming-jobs' },
+      { text: 'Career', href: '/jobcategories/career' },
+      { text: 'Syllabus', href: '/jobcategories/syllabus' },
       { text: 'Results', href: '/jobcategories/results' },
-      { text: 'Syllabus', href: '/jobcategories/syllabus' }
+      { text: 'Recent Walk-ins', href: '/jobcategories/recent-walk-ins' }
     ]);
     button.click();
     fixture.detectChanges();
-    expect(element.querySelector('#government-job-menu')).toBeNull();
+    expect(element.querySelector('#job-type-menu')).toBeNull();
   });
 
   it('shows the new menu and expands experience links, closing the drawer on selection', async () => {
@@ -51,8 +53,8 @@ describe('Header category menu', () => {
     const element: HTMLElement = fixture.nativeElement;
     expect([...element.querySelectorAll('.category-drawer nav > a, .category-drawer nav > button')]
       .map((item) => item.textContent?.trim())).toEqual([
-      'All latest notifications', 'All government jobs', 'Fresher & experienced jobs',
-      'All walk-in jobs', 'Official Career Links'
+      'All latest notifications', 'Job types', 'Fresher & experienced jobs',
+      'Recent walk-ins', 'Official Career Links'
     ]);
     expect(element.querySelector('#private-job-menu')).toBeNull();
     const button = element.querySelector<HTMLButtonElement>('[aria-controls="experience-job-menu"]')!;

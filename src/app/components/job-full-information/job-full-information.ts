@@ -3,25 +3,30 @@ import { CommonModule } from '@angular/common';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { onValue, ref, runTransaction } from 'firebase/database';
 import { db } from '../../../config/firebase.config';
-import { Job } from '../../models/job.model';
+import { getJobLink, Job, normalizeJobRecord } from '../../models/job.model';
 import { Subscription } from 'rxjs';
 import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
+import { CompanyImageComponent } from '../shared/company-image/company-image.component';
+import { formatWalkInDate } from '../../utils/walk-in-date';
+import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
 
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [CommonModule, RouterModule, CompanyImageComponent],
   templateUrl: './job-full-information.html',
-  styleUrl: './job-full-information.css'
+  styleUrls: ['./job-full-information.css', '../shared/job-sidebar.css', '../shared/post-count.css']
 })
 export class JobFullInformation implements OnInit, OnDestroy {
   job: Job | null = null;
   recentJobs: Job[] = [];
+  sidebarJobs: Job[] = [];
   loading = true;
-  showingTeluguInformation = false;
   shareMessage = '';
+  readonly jobLink = getJobLink;
+  readonly formatWalkInDate = formatWalkInDate;
   private routeSubscription: Subscription | null = null;
   private stopJob: (() => void) | null = null;
   private stopRecentJobs: (() => void) | null = null;
@@ -64,7 +69,7 @@ export class JobFullInformation implements OnInit, OnDestroy {
     this.loading = true;
     this.job = null;
     this.recentJobs = [];
-    this.showingTeluguInformation = false;
+    this.sidebarJobs = [];
     window.scrollTo({ top: 0, behavior: 'auto' });
     this.cdr.detectChanges();
 
@@ -72,12 +77,7 @@ export class JobFullInformation implements OnInit, OnDestroy {
     this.stopRecentJobs?.();
 
     this.stopJob = onValue(ref(db, `jobs/${jobId}`), (snapshot) => {
-      this.job = snapshot.exists() ? { ...snapshot.val(), id: jobId } as Job : null;
-      this.showingTeluguInformation = Boolean(
-        this.job &&
-        !this.hasRichTextContent(this.job.fullJobInformation) &&
-        this.hasRichTextContent(this.job.teluguJobFullInformation)
-      );
+      this.job = snapshot.exists() ? normalizeJobRecord(jobId, snapshot.val() as object) : null;
       this.loading = false;
       this.cdr.detectChanges();
     }, () => {
@@ -87,13 +87,14 @@ export class JobFullInformation implements OnInit, OnDestroy {
     });
 
     this.stopRecentJobs = onValue(ref(db, 'jobs'), (snapshot) => {
-      const data = snapshot.val() as Record<string, Omit<Job, 'id'>> | null;
-      this.recentJobs = data ? Object.entries(data).map(([id, item]) => ({ ...item, id })) : [];
-      this.recentJobs = this.recentJobs.filter((job) => job.id !== jobId)
-        .sort((first, second) => this.time(second.createdDate) - this.time(first.createdDate)).slice(0, 20);
+      const data = snapshot.val() as Record<string, object> | null;
+      this.sidebarJobs = data ? Object.entries(data).map(([id, item]) => normalizeJobRecord(id, item)) : [];
+      this.sidebarJobs.sort((first, second) => this.time(second.createdDate) - this.time(first.createdDate));
+      this.recentJobs = this.sidebarJobs.filter((job) => job.id !== jobId).slice(0, 20);
       this.cdr.detectChanges();
     }, () => {
       this.recentJobs = [];
+      this.sidebarJobs = [];
       this.cdr.detectChanges();
     });
 
@@ -122,21 +123,8 @@ export class JobFullInformation implements OnInit, OnDestroy {
     return this.hasRichTextContent(this.job?.fullJobInformation);
   }
 
-  get hasTeluguJobFullInformation(): boolean {
-    return this.hasRichTextContent(this.job?.teluguJobFullInformation);
-  }
-
   get displayedFullJobInformation(): string {
-    if (this.showingTeluguInformation && this.hasTeluguJobFullInformation) {
-      return this.job?.teluguJobFullInformation || '';
-    }
-    return this.hasFullJobInformation
-      ? this.job?.fullJobInformation || ''
-      : 'English full information is not available.';
-  }
-
-  toggleFullInformationLanguage(): void {
-    this.showingTeluguInformation = !this.showingTeluguInformation;
+    return this.job?.fullJobInformation || '';
   }
 
   get popularCompanies(): string[] {
@@ -145,6 +133,14 @@ export class JobFullInformation implements OnInit, OnDestroy {
 
   get recentOpenings(): Job[] {
     return this.recentJobs.slice(0, 10);
+  }
+
+  get recentWalkIns(): Job[] {
+    return getRecentWalkIns(this.sidebarJobs);
+  }
+
+  get expiringJobs(): Array<{ job: Job; closingOn: string }> {
+    return getExpiringJobs(this.sidebarJobs);
   }
 
   get readAlsoJob(): Job | undefined {
@@ -156,13 +152,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
     );
   }
 
-  imageSource(value?: string): string | null {
-    const raw = (value || '').trim();
-    const match = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
-    if (match?.[1]) return match[1];
-    return /^(https?:\/\/|data:image\/)/i.test(raw) ? raw : null;
-  }
-
   plainText(value: string): string {
     return (value || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|div|h[1-6])>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').trim();
   }
@@ -171,10 +160,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
     if (!value) return 'Recently posted';
     const date = new Date(value);
     return Number.isNaN(date.getTime()) ? value : date.toLocaleDateString('en-IN', { day: 'numeric', month: 'long', year: 'numeric' });
-  }
-
-  jobLink(job: Job): string[] {
-    return ['/job', job.id, (job.title || '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '')];
   }
 
   async shareJob(): Promise<void> {

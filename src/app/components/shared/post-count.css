@@ -1,0 +1,4 @@
+.post-count { color: #c85131; font-size: 9px; font-weight: 700; }
+.post-count i { animation: post-count-fire 850ms ease-in-out infinite alternate; display: inline-block; margin-right: 3px; transform-origin: center bottom; }
+@keyframes post-count-fire { from { opacity: .75; transform: scale(.9) rotate(-5deg); } to { opacity: 1; text-shadow: 0 0 5px rgba(200,81,49,.35); transform: scale(1.12) rotate(5deg); } }
+@media (prefers-reduced-motion: reduce) { .post-count i { animation: none; } }

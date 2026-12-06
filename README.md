@@ -17,28 +17,51 @@ sharing metadata, canonical URL, and website structured data use
 `https://www.freejobupdates.com/`; the structured search URL uses the homepage
 `q` query parameter.
 
-Category filters use `/jobcategories/<category>` URLs, such as
-`/jobcategories/government-jobs` and `/jobcategories/walk-ins`. Searches use the
-`q` query parameter and can be combined with a category. The Top 6 jobs appear
-only on the unfiltered home page. Older `?category=government` filter links
-remain supported.
+Job type filters use `/jobcategories/<category>` URLs. The six job types are
+Current Openings, Upcoming Jobs, Career, Syllabus, Results, and Recent Walk-ins.
+Searches use the `q` query parameter and can be combined with a category. The
+main job card labels the current category or search results and shows pagination
+in its footer when more than one page is available. The
+Top 6 jobs appear only on the unfiltered home page. Older government, private,
+and walk-in category links remain supported and map to the new job types.
 Each Top 6 card shows a fire icon, the job title, and the post count when provided.
+All displayed post counts use a red animated fire icon; animation is disabled
+when the visitor prefers reduced motion.
+The sidebar lists up to 10 active jobs with an application deadline or walk-in
+end date (or single walk-in date) in the next seven calendar days, including
+today, ordered by nearest deadline in the visitor's local time zone.
+The job-details sidebar also shows Recent Walk-ins and Expiring Soon cards
+using the same active-job and date rules.
 
 The header menu and footer Quick links show All latest notifications, an
-expandable All government jobs group (Current jobs, Upcoming jobs, Results,
-Syllabus), an expandable Fresher & experienced jobs group, and All walk-in jobs.
+expandable Job types group with the six options, and an expandable Fresher &
+experienced jobs group.
 The experience group offers Fresher, Experienced, and Fresher & Experienced;
-the last option requires both experience types. Experience options continue to
-exclude government listings. Each option opens its own category URL.
-The Private jobs menus are retained as commented template code; their existing
-category URLs still work. Official Career Links and footer Publisher sign in
-remain available. The drawer scrolls to keep all links accessible on mobile.
+the last option requires both experience types, and these filters show Career
+listings. Official Career Links and footer Publisher sign in remain available.
+The drawer scrolls to keep all links accessible on mobile.
 The header stays at the top of the viewport when scrolling in either direction.
 Internal footer links also scroll to the top, including links to the current page.
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
-controls. Search and job-type changes return to the first page. Export XLS
-continues to export all jobs, not just the visible page.
+controls, a View link to each job's details, and a Share action. Search and
+job-type changes return to the first page. Export XLS continues to export all
+jobs, not just the visible page.
+Job status defaults to Active for new jobs and older records without a status.
+Inactive jobs remain editable in the dashboard but are hidden from homepage
+listings, sidebars, category searches, and Top 6 cards. Spreadsheet import and
+export support the Job status column; an empty status defaults to Active.
+The job editor uses a single Job type field with the six options above; Sector
+and private hiring type are not part of job records or spreadsheet exports.
+Legacy job records and spreadsheet columns are normalized when loaded/imported.
+Career Links retain their separate Sector field. Telugu full notifications are
+not edited, imported, exported, or displayed.
+The job editor requires an icon selection. Job listings show the company image
+when available, otherwise the selected icon; older jobs without an icon show a
+globe. Failed company images use the same icon fallback.
+Recent Walk-ins can have an optional end date. A date range is shown on listings,
+job details, and shared messages; existing single-date jobs remain unchanged.
+Spreadsheet import/export includes Walk-in end date (YYYY-MM-DD).
 
 Job sharing includes the title, job-details link, available application/walk-in
 dates, and a message encouraging sharing with job seekers. Browsers without

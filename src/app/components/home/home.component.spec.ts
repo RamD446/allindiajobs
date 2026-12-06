@@ -7,51 +7,124 @@ import { routes } from '../../app.routes';
 import { Job } from '../../models/job.model';
 import { HomeComponent } from './home.component';
 
+const listeners = vi.hoisted(() => new Map<string, (snapshot: { val: () => unknown }) => void>());
+
 vi.mock('firebase/database', () => ({
   getDatabase: () => ({}),
-  ref: () => ({}),
+  ref: (_db: unknown, path: string) => ({ path }),
   get: async () => ({ val: () => null }),
-  onValue: () => () => {}
+  onValue: (reference: { path: string }, callback: (snapshot: { val: () => unknown }) => void) => {
+    listeners.set(reference.path, callback);
+    return () => listeners.delete(reference.path);
+  }
 }));
 
-const governmentJob: Job = {
-  id: 'government', company: 'Bank', title: 'Analyst', sector: 'Government',
-  jobType: 'Government Jobs', description: '', createdDate: '2026-11-17'
+const currentJob: Job = {
+  id: 'current', company: 'Bank', title: 'Analyst', jobType: 'Current Openings',
+  description: '', createdDate: '2026-11-17'
 };
-const privateJob: Job = {
-  id: 'private', company: 'Tech', title: 'Engineer', sector: 'Private',
-  jobType: 'IT Jobs', privateJobType: 'Walk-in', experience: 'Freshers', description: '', createdDate: '2026-11-17'
+const careerJob: Job = {
+  id: 'career', company: 'Tech', title: 'Engineer', jobType: 'Career',
+  experience: 'Freshers', description: '', createdDate: '2026-11-17'
+};
+const walkInJob: Job = {
+  ...careerJob, id: 'walk-in', jobType: 'Recent Walk-ins'
 };
 
 describe('Home category routes', () => {
   beforeEach(async () => {
+    listeners.clear();
     await TestBed.configureTestingModule({ providers: [provideRouter(routes)] }).compileComponents();
+  });
+
+  it('updates all homepage sections when job status changes and keeps legacy jobs active', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    await harness.fixture.whenStable();
+    const emit = (path: string, value: unknown) => listeners.get(path)!({ val: () => value });
+    const inactiveCurrent = { ...currentJob, id: 'hidden-current', title: 'Hidden current', status: 'Inactive' };
+    const inactiveWalkIn = { ...walkInJob, id: 'hidden-walkin', title: 'Hidden walk-in', status: 'Inactive' };
+    const records = { current: currentJob, walkIn: walkInJob, hiddenCurrent: inactiveCurrent, hiddenWalkIn: inactiveWalkIn };
+    emit('topJobs', ['current', 'hiddenCurrent', 'hiddenWalkIn']);
+    emit('jobs', records);
+    harness.detectChanges();
+
+    expect(component.filteredJobs.map((job) => job.id)).toEqual(['current', 'walkIn']);
+    expect(component.recentCurrentOpenings.map((job) => job.id)).toEqual(['current']);
+    expect(component.recentWalkIns.map((job) => job.id)).toEqual(['walkIn']);
+    expect(component.topJobs.map((job) => job.id)).toEqual(['current']);
+    expect(harness.routeNativeElement?.textContent).not.toContain('Hidden current');
+    expect(harness.routeNativeElement?.textContent).not.toContain('Hidden walk-in');
+
+    emit('jobs', { ...records, hiddenCurrent: { ...inactiveCurrent, status: 'Active' }, current: { ...currentJob, status: 'Inactive' } });
+    expect(component.topJobs.map((job) => job.id)).toEqual(['hiddenCurrent']);
+    expect(component.recentCurrentOpenings.map((job) => job.id)).toEqual(['hiddenCurrent']);
   });
 
   it('loads categories from their URL and retains old query filter links', async () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, expectedIds] of [
-      ['/jobcategories/government-jobs', ['government']],
-      ['/jobcategories/walk-ins', ['private']],
-      ['/jobcategories/freshers', ['private']],
-      ['/?category=government', ['government']]
+      ['/jobcategories/current-openings', ['current']],
+      ['/jobcategories/recent-walk-ins', ['walk-in']],
+      ['/jobcategories/career', ['career']],
+      ['/jobcategories/current-jobs', ['current']],
+      ['/?category=government', ['current']]
     ] as const) {
       const component = await harness.navigateByUrl(url, HomeComponent);
-      component.jobs = [governmentJob, privateJob];
+      component.jobs = [currentJob, careerJob, walkInJob];
       harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
       harness.detectChanges();
       expect(component.filteredJobs.map((job) => job.id)).toEqual([...expectedIds]);
     }
   });
 
-  it('navigates to category paths and back to all jobs while preserving search', async () => {
+  it('shows the current listing heading in the card header', async () => {
+    const harness = await RouterTestingHarness.create();
+    for (const [url, heading] of [
+      ['/', 'All jobs'],
+      ['/jobcategories/current-openings', 'Current Openings'],
+      ['/?q=Analyst', 'Search results']
+    ] as const) {
+      const component = await harness.navigateByUrl(url, HomeComponent);
+      component.loading = false;
+      harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+      harness.detectChanges();
+      const section = harness.routeNativeElement?.querySelector('.job-listings-card');
+      expect(section?.getAttribute('aria-labelledby')).toBe('job-listings-heading');
+      expect(section?.querySelector(':scope > header h2')?.textContent?.trim()).toBe(heading);
+      expect(section?.querySelector(':scope > .job-listings-body .job-table')).not.toBeNull();
+    }
+  });
+
+  it('places working pagination in the card footer when there is more than one page', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = Array.from({ length: 31 }, (_, index) => ({ ...currentJob, id: `job-${index}`, title: `Role ${index}` }));
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+    const footer = harness.routeNativeElement?.querySelector('.job-listings-card > footer');
+    expect(footer?.querySelector('nav')?.textContent).toContain('Page 1 of 2');
+    expect(harness.routeNativeElement?.querySelectorAll('.job-table tbody tr')).toHaveLength(30);
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    try {
+      (footer?.querySelectorAll('button')[1] as HTMLButtonElement).click();
+      harness.detectChanges();
+      expect(footer?.textContent).toContain('Page 2 of 2');
+      expect(harness.routeNativeElement?.querySelectorAll('.job-table tbody tr')).toHaveLength(1);
+    } finally {
+      scroll.mockRestore();
+    }
+  });
+
+  it('navigates to canonical category paths and back to all jobs while preserving search', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/?q=Analyst', HomeComponent);
-    component.selectFilter('Government Jobs');
+    component.selectFilter('Current Openings');
     await harness.fixture.whenStable();
-    expect(TestBed.inject(Router).url).toBe('/jobcategories/government-jobs?q=Analyst');
-    const filtered = await harness.navigateByUrl('/jobcategories/government-jobs?q=Analyst', HomeComponent);
-    expect(filtered.filter).toBe('Government Jobs');
+    expect(TestBed.inject(Router).url).toBe('/jobcategories/current-openings?q=Analyst');
+    const filtered = await harness.navigateByUrl('/jobcategories/current-openings?q=Analyst', HomeComponent);
+    expect(filtered.filter).toBe('Current Openings');
     expect(filtered.appliedQuery).toBe('Analyst');
     filtered.selectFilter('All jobs');
     await harness.fixture.whenStable();
@@ -62,14 +135,14 @@ describe('Home category routes', () => {
     const harness = await RouterTestingHarness.create();
     for (const [url, visible] of [
       ['/', true],
-      ['/jobcategories/walk-ins', false],
+      ['/jobcategories/recent-walk-ins', false],
       ['/?q=Bank', false],
       ['/?category=government', false],
       ['/', true]
     ] as const) {
       const component = await harness.navigateByUrl(url, HomeComponent);
-      component.jobs = [governmentJob, privateJob];
-      component.topJobs = [governmentJob];
+      component.jobs = [currentJob, careerJob];
+      component.topJobs = [currentJob];
       component.loading = false;
       harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
       harness.detectChanges();
@@ -81,33 +154,111 @@ describe('Home category routes', () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
-    component.jobs = [governmentJob];
+    component.jobs = [currentJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
 
     const element: HTMLElement = harness.routeNativeElement!;
     expect(element.querySelector('.job-title-link')?.getAttribute('href'))
-      .toBe('/job/government/analyst');
+      .toBe('/job/current/analyst');
     expect(element.querySelector('.job-row-actions')).toBeNull();
     expect(element.querySelector('[aria-label="Share job"]')).toBeNull();
     expect(element.querySelector('[aria-label="View job details"]')).toBeNull();
   });
 
-  it('shows recent walk-ins only when at least one exists', async () => {
+  it('binds company images and falls back to selected icons or a globe', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
-    component.jobs = [governmentJob];
+    component.jobs = [
+      { ...currentJob, companyImage: 'https://example.test/logo.png', jobIcon: 'bi-bank' },
+      { ...careerJob, jobIcon: 'bi-laptop' },
+      { ...walkInJob }
+    ];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+    const badges = harness.routeNativeElement!.querySelectorAll('.job-table-identity .company-badge');
+    expect(badges[0].querySelector('img')?.getAttribute('src')).toBe('https://example.test/logo.png');
+    expect(badges[1].querySelector('.bi-laptop')).not.toBeNull();
+    expect(badges[2].querySelector('.bi-globe')).not.toBeNull();
+  });
+
+  it('shows only Recent Walk-ins in the walk-in sidebar', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [currentJob, careerJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
     expect(harness.routeNativeElement?.querySelector('#walk-ins')).toBeNull();
 
-    component.jobs = [governmentJob, privateJob];
+    component.jobs = [currentJob, careerJob, walkInJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
     const walkIns = harness.routeNativeElement?.querySelector('#walk-ins');
-    expect(walkIns?.querySelector('.sidebar-job')?.textContent).toContain('Engineer');
+    expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
     expect(walkIns?.querySelector('.side-link')).not.toBeNull();
+    const current = harness.routeNativeElement?.querySelector('#current-openings');
+    for (const [card, heading, title, button] of [
+      [current, 'Recent current openings', currentJob.title, 'More current openings'],
+      [walkIns, 'Recent walk-ins', walkInJob.title, 'More walk-in jobs']
+    ] as const) {
+      expect(card?.querySelector(':scope > h2')?.textContent?.trim()).toBe(heading);
+      expect(card?.querySelector(':scope > .side-section-body .sidebar-job strong')?.textContent?.trim()).toBe(title);
+      expect(card?.querySelector(':scope > footer button')?.getAttribute('aria-label')).toBe(button);
+    }
+  });
+
+  it('lists up to 10 active jobs closing within seven days after walk-ins', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    await harness.fixture.whenStable();
+    const day = (offset: number): string => {
+      const date = new Date();
+      date.setHours(12, 0, 0, 0);
+      date.setDate(date.getDate() + offset);
+      return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+    };
+    const records: Record<string, Job> = {};
+    for (let index = 1; index <= 12; index++) {
+      records[`closing-${index}`] = {
+        ...currentJob, id: `closing-${index}`, title: `Closing ${index}`, lastDateToApply: day(Math.floor((index - 1) / 2))
+      };
+    }
+    records['closing-1'] = { ...walkInJob, id: 'closing-1', title: 'Closing 1', walkInDate: day(-5), walkInEndDate: day(0) };
+    records['closing-2'] = { ...walkInJob, id: 'closing-2', title: 'Closing 2', walkInDate: day(0) };
+    records['past'] = { ...currentJob, id: 'past', lastDateToApply: day(-1) };
+    records['later'] = { ...walkInJob, id: 'later', walkInDate: day(-3), walkInEndDate: day(7) };
+    records['invalid'] = { ...currentJob, id: 'invalid', lastDateToApply: '2026-02-31' };
+    records['inactive'] = { ...currentJob, id: 'inactive', status: 'Inactive', lastDateToApply: day(0) };
+    listeners.get('jobs')!({ val: () => records });
+    harness.detectChanges();
+
+    expect(component.expiringJobs.map(({ job }) => job.id))
+      .toEqual(Array.from({ length: 10 }, (_, index) => `closing-${index + 1}`));
+    const card = harness.routeNativeElement?.querySelector('#expiring-jobs');
+    expect(card?.previousElementSibling?.id).toBe('walk-ins');
+    expect(card?.querySelectorAll('.sidebar-job')).toHaveLength(10);
+    expect(card?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/closing-1/closing-1');
+    expect(card?.querySelector('.sidebar-job .closing-date')?.textContent).toContain('Closes:');
+
+    component.jobs = [
+      { ...currentJob, id: 'six-days', lastDateToApply: day(6) },
+      { ...currentJob, id: 'seven-days', lastDateToApply: day(7) },
+      { ...currentJob, id: 'today', lastDateToApply: day(0) },
+      { ...currentJob, id: 'yesterday', lastDateToApply: day(-1) }
+    ];
+    expect(component.expiringJobs.map(({ job }) => job.id)).toEqual(['today', 'six-days']);
+  });
+
+  it('shows a walk-in range in the listing', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [{ ...walkInJob, walkInDate: '2026-06-12', walkInEndDate: '2026-06-13' }];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+    expect(harness.routeNativeElement?.querySelector('.job-company-date')?.textContent).toContain('12 to 13/06/2026');
   });
 
   it('shows a fire icon, title and available post count in each Top 6 card', async () => {
@@ -115,7 +266,7 @@ describe('Home category routes', () => {
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
     component.topJobs = [200, 1, undefined, 0, 50, 1000].map((totalPosts, index) => ({
-      ...governmentJob, id: `featured-${index + 1}`, title: `Featured job ${index + 1}`, totalPosts
+      ...currentJob, id: `featured-${index + 1}`, title: `Featured job ${index + 1}`, totalPosts
     }));
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
@@ -129,31 +280,49 @@ describe('Home category routes', () => {
     });
     expect(cards.map((card) => card.querySelector('.job-post-count')?.textContent?.trim()))
       .toEqual(['200 posts', '1 post', undefined, undefined, '50 posts', '1000 posts']);
+    for (const index of [0, 1, 4, 5]) {
+      expect(cards[index].querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
+    }
   });
 
-  it('filters government types and private type, hiring and experience links independently', async () => {
+  it('shows the fire icon for all listing post counts regardless of type or count', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [
+      { ...careerJob, totalPosts: 1 },
+      { ...walkInJob, totalPosts: 200 },
+      { ...currentJob, totalPosts: 0 }
+    ];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+    const rows = harness.routeNativeElement!.querySelectorAll('.job-table tbody tr');
+    expect(rows[0].querySelector('.post-count .bi-fire')).not.toBeNull();
+    expect(rows[1].querySelector('.post-count .bi-fire')).not.toBeNull();
+    expect(rows[2].querySelector('.post-count')).toBeNull();
+  });
+
+  it('filters each of the six job types and Career experience links', async () => {
     const harness = await RouterTestingHarness.create();
     const jobs: Job[] = [
-      { ...governmentJob, experience: 'Freshers, Experienced' },
-      { ...governmentJob, id: 'upcoming', sector: undefined, jobType: 'Upcoming Jobs' },
-      { ...governmentJob, id: 'results', jobType: 'Results' },
-      { ...governmentJob, id: 'syllabus', sector: undefined, jobType: 'Syllabus' },
-      privateJob,
-      { ...privateJob, id: 'non-walk-in', sector: undefined, privateJobType: 'Non-walk-in', experience: 'Experienced' },
-      { ...privateJob, id: 'no-hiring-type', jobType: 'Bank Jobs', privateJobType: null, experience: '' }
+      currentJob,
+      { ...currentJob, id: 'upcoming', jobType: 'Upcoming Jobs' },
+      careerJob,
+      { ...careerJob, id: 'career-experienced', experience: 'Experienced' },
+      { ...currentJob, id: 'syllabus', jobType: 'Syllabus' },
+      { ...currentJob, id: 'results', jobType: 'Results' },
+      walkInJob
     ];
     for (const [slug, ids] of [
-      ['current-jobs', ['government']],
+      ['current-openings', ['current']],
       ['upcoming-jobs', ['upcoming']],
-      ['results', ['results']],
+      ['career', ['career', 'career-experienced']],
       ['syllabus', ['syllabus']],
-      ['it-jobs', ['private', 'non-walk-in']],
-      ['bank-jobs', ['no-hiring-type']],
-      ['private-walk-ins', ['private']],
-      ['non-walk-in', ['non-walk-in']],
-      ['private-freshers', ['private']],
-      ['private-experienced', ['non-walk-in']],
-      ['private-jobs', ['private', 'non-walk-in', 'no-hiring-type']]
+      ['results', ['results']],
+      ['recent-walk-ins', ['walk-in']],
+      ['it-jobs', ['career', 'career-experienced']],
+      ['private-freshers', ['career']],
+      ['private-experienced', ['career-experienced']]
     ] as const) {
       const component = await harness.navigateByUrl(`/jobcategories/${slug}`, HomeComponent);
       component.jobs = jobs;
@@ -166,16 +335,16 @@ describe('Home category routes', () => {
   it('requires both experience types for the combined category while keeping individual filters inclusive', async () => {
     const harness = await RouterTestingHarness.create();
     const jobs: Job[] = [
-      privateJob,
-      { ...privateJob, id: 'experienced', experience: 'Experienced' },
-      { ...privateJob, id: 'both', experience: 'Freshers, Experienced' },
-      { ...privateJob, id: 'both-singular', experience: 'fresher & experienced' },
-      { ...privateJob, id: 'no-experience', experience: '' },
-      { ...governmentJob, experience: 'Freshers, Experienced' }
+      careerJob,
+      { ...careerJob, id: 'experienced', experience: 'Experienced' },
+      { ...careerJob, id: 'both', experience: 'Freshers, Experienced' },
+      { ...careerJob, id: 'both-singular', experience: 'fresher & experienced' },
+      { ...careerJob, id: 'no-experience', experience: '' },
+      { ...currentJob, experience: 'Freshers, Experienced' }
     ];
     for (const [slug, ids] of [
       ['private-freshers-experienced', ['both', 'both-singular']],
-      ['private-freshers', ['private', 'both', 'both-singular']],
+      ['private-freshers', ['career', 'both', 'both-singular']],
       ['private-experienced', ['experienced', 'both', 'both-singular']]
     ] as const) {
       const component = await harness.navigateByUrl(`/jobcategories/${slug}`, HomeComponent);

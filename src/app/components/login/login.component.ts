@@ -1,14 +1,17 @@
 import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { browserSessionPersistence, onAuthStateChanged, setPersistence, signInWithEmailAndPassword, signOut, User } from 'firebase/auth';
-import { onValue, push, ref, remove, set, update } from 'firebase/database';
+import { onValue, push, ref, remove, set } from 'firebase/database';
 import * as XLSX from 'xlsx';
 import { auth, db } from '../../../config/firebase.config';
-import { GOVERNMENT_JOB_TYPES, Job, PRIVATE_JOB_TYPES } from '../../models/job.model';
+import { getJobLink, JOB_TYPES, Job, normalizeJobRecord, normalizeJobType } from '../../models/job.model';
 import { TiptapEditorComponent } from '../shared/tiptap-editor/tiptap-editor.component';
+import { CompanyImageComponent } from '../shared/company-image/company-image.component';
 import { youtubeEmbedUrl } from '../../utils/youtube';
+import { shareJobMessage } from '../../utils/job-share';
+import { validWalkInRange } from '../../utils/walk-in-date';
 
 interface CareerLink {
   id: string;
@@ -19,7 +22,6 @@ interface CareerLink {
   state?: string;
 }
 
-const JOB_TYPES = [...GOVERNMENT_JOB_TYPES, ...PRIVATE_JOB_TYPES];
 const DEFAULT_CREATED_BY = 'Freejobinfoartmation -team';
 const CAREER_COLUMNS = ['Company Name', 'Official URL', 'Sector', 'Government Type', 'State'] as const;
 
@@ -30,9 +32,9 @@ const JOB_ICONS = [
 
 function emptyDraft(): Job {
   return {
-    id: '', title: '', company: '', companyImage: '', jobIcon: 'bi-globe', sector: 'Government',
-    privateJobType: null, jobType: 'Government Jobs', experience: '', totalPosts: null, fullInformationTableFormat: '',
-    fullJobInformation: '', teluguJobFullInformation: '', walkInDrive: false, walkInDate: '', lastDateToApply: '', description: '',
+    id: '', title: '', company: '', companyImage: '',
+    jobType: 'Current Openings', status: 'Active', experience: '', totalPosts: null, fullInformationTableFormat: '',
+    fullJobInformation: '', walkInDate: '', walkInEndDate: '', lastDateToApply: '', description: '',
     companyOfficialUrl: '', otherLink: '', applyPdfLink: '', youtubeUrl: '', createdBy: DEFAULT_CREATED_BY, createdDate: ''
   };
 }
@@ -40,7 +42,7 @@ function emptyDraft(): Job {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent, CompanyImageComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })
@@ -68,18 +70,18 @@ export class LoginComponent implements OnInit, OnDestroy {
   filter = 'All job types';
   page = 1;
   readonly pageSize = 50;
+  readonly jobLink = getJobLink;
   draft = emptyDraft();
   titleError = false;
+  jobIconError = false;
   editingId: string | null = null;
   formOpen = false;
   saving = false;
   companySearchOpen = false;
   importing = false;
   notice = '';
+  shareMessage = '';
   noticeType: 'success' | 'error' | 'info' = 'info';
-  governmentJobTypes = GOVERNMENT_JOB_TYPES;
-  privateJobTypes = PRIVATE_JOB_TYPES;
-  privateHiringTypes = ['Walk-in', 'Non-walk-in'];
   jobTypes = JOB_TYPES;
   jobIcons = JOB_ICONS;
   private stopAuth: (() => void) | null = null;
@@ -88,7 +90,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private stopTopJobs: (() => void) | null = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
-  constructor(private cdr: ChangeDetectorRef) {}
+  constructor(private cdr: ChangeDetectorRef, private router: Router) {}
 
   ngOnInit(): void {
     this.stopAuth = onAuthStateChanged(auth, (user) => {
@@ -139,6 +141,13 @@ export class LoginComponent implements OnInit, OnDestroy {
   setPage(page: number): void {
     this.page = Math.min(Math.max(1, page), this.pageCount);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async shareJob(job: Job): Promise<void> {
+    this.shareMessage = '';
+    const path = this.router.serializeUrl(this.router.createUrlTree(this.jobLink(job)));
+    this.shareMessage = await shareJobMessage(job, new URL(path, window.location.origin).href);
+    this.cdr.markForCheck();
   }
 
   get availableTopJobs(): Job[] {
@@ -208,8 +217,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.stopJobs?.();
     this.isLoading = true;
     this.stopJobs = onValue(ref(db, 'jobs'), (snapshot) => {
-      const data = snapshot.val() as Record<string, Omit<Job, 'id'>> | null;
-      this.jobs = data ? Object.entries(data).map(([id, item]) => ({ id, ...item })) : [];
+      const data = snapshot.val() as Record<string, object> | null;
+      this.jobs = data ? Object.entries(data).map(([id, item]) => normalizeJobRecord(id, item)) : [];
       this.jobs.sort((first, second) => this.time(second.createdDate) - this.time(first.createdDate));
       this.page = Math.min(this.page, this.pageCount);
       this.isLoading = false;
@@ -440,44 +449,24 @@ export class LoginComponent implements OnInit, OnDestroy {
   startCreate(): void {
     this.draft = emptyDraft();
     this.titleError = false;
+    this.jobIconError = false;
     this.editingId = null;
     this.formOpen = true;
     this.dismissNotice();
   }
 
   startEdit(job: Job): void {
-    const oldType = job.jobType || '';
-    const sector = job.sector || (GOVERNMENT_JOB_TYPES.includes(oldType) ? 'Government' : 'Private');
-    const jobType = sector === 'Government'
-      ? GOVERNMENT_JOB_TYPES.includes(oldType) ? oldType : 'Government Jobs'
-      : PRIVATE_JOB_TYPES.includes(oldType) ? oldType : 'IT Jobs';
+    const editableJob = normalizeJobRecord(job.id, job);
     this.draft = {
-      ...emptyDraft(), ...job, sector, jobType,
-      companyImage: job.companyImage || '', jobIcon: job.jobIcon || 'bi-globe',
-      privateJobType: job.privateJobType || (job.walkInDrive || oldType === 'Walk-ins' ? 'Walk-in' : null),
-      experience: job.experience || '', walkInDrive: job.walkInDrive || oldType === 'Walk-ins'
+      ...emptyDraft(), ...editableJob,
+      companyImage: job.companyImage || '',
+      experience: job.experience || ''
     };
     this.titleError = false;
+    this.jobIconError = false;
     this.editingId = job.id;
     this.formOpen = true;
     this.dismissNotice();
-  }
-
-  onSectorChange(): void {
-    this.draft.jobType = this.draft.sector === 'Government' ? 'Government Jobs' : 'IT Jobs';
-    this.draft.privateJobType = null;
-    this.draft.walkInDate = '';
-    this.draft.lastDateToApply = '';
-    this.draft.walkInDrive = false;
-  }
-
-  onGovernmentTypeChange(): void {
-    if (this.draft.jobType !== 'Government Jobs') this.draft.lastDateToApply = '';
-  }
-
-  onPrivateHiringChange(): void {
-    this.draft.walkInDrive = this.draft.privateJobType === 'Walk-in';
-    if (!this.draft.walkInDrive) this.draft.walkInDate = '';
   }
 
   isExperienceSelected(value: string): boolean {
@@ -510,6 +499,15 @@ export class LoginComponent implements OnInit, OnDestroy {
       return;
     }
     this.titleError = false;
+    if (!this.jobIcons.some((icon) => icon.id === this.draft.jobIcon)) {
+      this.jobIconError = true;
+      return;
+    }
+    this.jobIconError = false;
+    if (this.draft.jobType === 'Recent Walk-ins' && !validWalkInRange(this.draft.walkInDate || '', this.draft.walkInEndDate || '')) {
+      this.showNotice('Enter a walk-in start date and an end date on or after it.', 'error');
+      return;
+    }
     const youtubeUrl = this.draft.youtubeUrl?.trim() || '';
     if (youtubeUrl && !youtubeEmbedUrl(youtubeUrl)) {
       this.showNotice('Enter a valid YouTube video URL or leave it empty.', 'error');
@@ -517,20 +515,16 @@ export class LoginComponent implements OnInit, OnDestroy {
     }
     const wasEditing = Boolean(this.editingId);
     this.dismissNotice();
-    const sector = this.draft.sector || 'Government';
-    const privateJobType = this.draft.privateJobType || null;
     const record = {
       ...this.draft,
       title: this.draft.title.trim(),
+      jobType: normalizeJobType(this.draft),
       youtubeUrl,
       createdBy: this.draft.createdBy?.trim() || DEFAULT_CREATED_BY,
-      sector,
-      privateJobType,
       companyImage: (this.draft.companyImage || '').trim(),
-      jobIcon: this.draft.jobIcon || 'bi-globe',
-      walkInDrive: sector === 'Private' && privateJobType === 'Walk-in',
-      walkInDate: sector === 'Private' && privateJobType === 'Walk-in' ? this.draft.walkInDate || '' : '',
-      lastDateToApply: sector === 'Government' && this.draft.jobType === 'Government Jobs' ? this.draft.lastDateToApply || '' : '',
+      walkInDate: this.draft.jobType === 'Recent Walk-ins' ? this.draft.walkInDate || '' : '',
+      walkInEndDate: this.draft.jobType === 'Recent Walk-ins' ? this.draft.walkInEndDate || '' : '',
+      lastDateToApply: this.draft.jobType === 'Current Openings' ? this.draft.lastDateToApply || '' : '',
       totalPosts: Number.isInteger(Number(this.draft.totalPosts)) && Number(this.draft.totalPosts) > 0 ? Number(this.draft.totalPosts) : null
     };
     const { id, ...data } = record;
@@ -562,7 +556,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.cdr.detectChanges();
 
     try {
-      if (wasEditing) await update(jobRef, { ...data, updatedDate: savedAt });
+      if (wasEditing) await set(jobRef, { ...data, updatedDate: savedAt });
       else await set(jobRef, { ...data, createdDate: createdDate });
       this.showNotice(wasEditing ? 'Job updated.' : 'Job published.', 'success');
     } catch {
@@ -609,31 +603,26 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   exportJobs(): void {
     const rows = this.jobs.map((job) => {
-      const oldType = job.jobType || '';
-      const sector = job.sector || (GOVERNMENT_JOB_TYPES.includes(oldType) ? 'Government' : 'Private');
-      const types = sector === 'Government' ? GOVERNMENT_JOB_TYPES : PRIVATE_JOB_TYPES;
-      const jobType = types.includes(oldType) ? oldType : types[0];
-      const privateJobType = job.privateJobType || (job.walkInDrive || oldType === 'Walk-ins' ? 'Walk-in' : '');
+      const jobType = normalizeJobType(job);
       return {
-        'Job title': job.title || '', Company: job.company || '', Sector: sector,
-        'Job type': jobType, 'Last date to apply': sector === 'Government' && jobType === 'Government Jobs' ? job.lastDateToApply || '' : '',
+        'Job title': job.title || '', Company: job.company || '',
+        'Job type': jobType, 'Job status': job.status || 'Active', 'Last date to apply': jobType === 'Current Openings' ? job.lastDateToApply || '' : '',
         'Total posts': job.totalPosts || '',
-        'Private hiring type': sector === 'Private' ? privateJobType : '',
-        'Walk-in date': sector === 'Private' && privateJobType === 'Walk-in' ? job.walkInDate || '' : '',
+        'Walk-in date': jobType === 'Recent Walk-ins' ? job.walkInDate || '' : '',
+        'Walk-in end date': jobType === 'Recent Walk-ins' ? job.walkInEndDate || '' : '',
         'Experience type': job.experience || '',
         'Company image URL': job.companyImage || '', 'Official URL': job.companyOfficialUrl || '',
         'Apply URL': job.otherLink || '', 'PDF URL': job.applyPdfLink || '', 'YouTube URL': job.youtubeUrl || '', 'Created by': job.createdBy || '',
-        'Job icon': job.jobIcon || 'bi-globe', Description: job.description || '',
-        'Job information rows': job.fullInformationTableFormat || '', 'Full notification': job.fullJobInformation || '',
-        'Telugu full notification': job.teluguJobFullInformation || ''
+        'Job icon': job.jobIcon || '', Description: job.description || '',
+        'Job information rows': job.fullInformationTableFormat || '', 'Full notification': job.fullJobInformation || ''
       };
     });
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows, { header: [
-      'Job title', 'Company', 'Sector', 'Job type', 'Last date to apply', 'Private hiring type',
-      'Walk-in date', 'Experience type', 'Company image URL', 'Official URL', 'Apply URL',
+      'Job title', 'Company', 'Job type', 'Job status', 'Last date to apply',
+      'Walk-in date', 'Walk-in end date', 'Experience type', 'Company image URL', 'Official URL', 'Apply URL',
       'PDF URL', 'YouTube URL', 'Created by', 'Total posts', 'Job icon', 'Description', 'Job information rows',
-      'Full notification', 'Telugu full notification'
+      'Full notification'
     ] }), 'Jobs');
     XLSX.writeFile(workbook, `freejob-jobs-${new Date().toISOString().slice(0, 10)}.xls`, { bookType: 'xls' });
   }
@@ -654,15 +643,27 @@ export class LoginComponent implements OnInit, OnDestroy {
         const title = this.excelValue(row, ['Job title', 'Title']).trim();
         const company = this.excelValue(row, ['Company', 'Company name']).trim();
         if (!title || !company) continue;
+        const status = this.excelValue(row, ['Job status', 'Status']).trim().toLowerCase();
+        if (status && status !== 'active' && status !== 'inactive') {
+          this.showNotice(`Invalid job status for ${title}. Use Active or Inactive. ${imported} job(s) imported.`, 'error');
+          return;
+        }
         const importedType = this.excelValue(row, ['Job type']).trim();
         const importedSector = this.excelValue(row, ['Sector']).trim();
-        const sector = importedSector === 'Government' || importedSector === 'Private'
-          ? importedSector : PRIVATE_JOB_TYPES.includes(importedType) ? 'Private' : 'Government';
-        const types = sector === 'Private' ? PRIVATE_JOB_TYPES : GOVERNMENT_JOB_TYPES;
-        const jobType = types.includes(importedType) ? importedType : types[0];
         const hiringType = this.excelValue(row, ['Private hiring type', 'PrivateJobType']);
-        const privateJobType = hiringType === 'Walk-in' || hiringType === 'Non-walk-in' ? hiringType : null;
+        const jobType = normalizeJobType({
+          jobType: importedType,
+          sector: importedSector,
+          privateJobType: hiringType,
+          walkInDrive: importedType.toLocaleLowerCase().includes('walk-in')
+        });
         const totalPosts = Number(this.excelValue(row, ['Total posts', 'Total vacancies', 'Vacancies']));
+        const walkInDate = jobType === 'Recent Walk-ins' ? this.excelValue(row, ['Walk-in date']).trim() : '';
+        const walkInEndDate = jobType === 'Recent Walk-ins' ? this.excelValue(row, ['Walk-in end date']).trim() : '';
+        if (!validWalkInRange(walkInDate, walkInEndDate)) {
+          this.showNotice(`Invalid walk-in dates for ${title}. Use YYYY-MM-DD and an end date on or after the start. ${imported} job(s) imported.`, 'error');
+          return;
+        }
         const youtubeUrl = this.excelValue(row, ['YouTube URL', 'youtubeUrl']).trim();
         if (youtubeUrl && !youtubeEmbedUrl(youtubeUrl)) {
           throw new Error(`Invalid YouTube video URL for job: ${title}`);
@@ -670,17 +671,16 @@ export class LoginComponent implements OnInit, OnDestroy {
         await push(ref(db, 'jobs'), {
           youtubeUrl,
           title, company, companyImage: this.excelValue(row, ['Company image URL', 'CompanyImageHtml', 'CompanyImage']),
-          jobIcon: this.excelValue(row, ['JobIcon']) || 'bi-globe', sector, privateJobType, jobType,
+          jobIcon: this.excelValue(row, ['Job icon', 'JobIcon']), jobType, status: status === 'inactive' ? 'Inactive' : 'Active',
           totalPosts: Number.isInteger(totalPosts) && totalPosts > 0 ? totalPosts : null,
           experience: this.excelValue(row, ['Experience type', 'Experience']), description: this.excelValue(row, ['Description', 'JobDescription']),
           companyOfficialUrl: this.excelValue(row, ['Official URL', 'Company Official URL', 'CompanyOfficialURL']),
           otherLink: this.excelValue(row, ['Apply URL', 'Official application URL', 'ApplyOfficialLink']), applyPdfLink: this.excelValue(row, ['PDF URL', 'ApplyPdfLink']),
           fullInformationTableFormat: this.excelValue(row, ['Job information rows', 'FullInformationImagesHtml', 'FullInformationTableFormat']),
           fullJobInformation: this.excelValue(row, ['Full notification', 'FullJobInformationHtml', 'FullJobInformation']),
-          teluguJobFullInformation: this.excelValue(row, ['Telugu full notification', 'TeluguJobFullInformation']),
-          walkInDate: sector === 'Private' && privateJobType === 'Walk-in' ? this.excelValue(row, ['Walk-in date']) : '',
-          lastDateToApply: sector === 'Government' && jobType === 'Government Jobs' ? this.excelValue(row, ['Last date to apply']) : '',
-          createdBy: this.excelValue(row, ['CreatedBy']), walkInDrive: sector === 'Private' && privateJobType === 'Walk-in',
+          walkInDate, walkInEndDate,
+          lastDateToApply: jobType === 'Current Openings' ? this.excelValue(row, ['Last date to apply']) : '',
+          createdBy: this.excelValue(row, ['CreatedBy']),
           createdDate: new Date().toISOString()
         });
         imported += 1;
@@ -692,17 +692,6 @@ export class LoginComponent implements OnInit, OnDestroy {
       this.importing = false;
       this.cdr.detectChanges();
     }
-  }
-
-  imageSource(value?: string): string | null {
-    const raw = (value || '').trim();
-    const match = raw.match(/<img[^>]+src=["']([^"']+)["']/i);
-    if (match?.[1]) return match[1];
-    return /^(https?:\/\/|data:image\/)/i.test(raw) ? raw : null;
-  }
-
-  companyInitial(job: Job): string {
-    return (job.company || job.title || 'J').trim().charAt(0).toUpperCase();
   }
 
   dismissNotice(): void {

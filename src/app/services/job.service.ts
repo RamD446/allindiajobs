@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { ref, onValue, push, update, remove } from 'firebase/database';
 import { db } from '../../config/firebase.config';
-import { Job, DEFAULT_JOB_CATEGORIES } from '../models/job.model';
+import { Job, DEFAULT_JOB_CATEGORIES, normalizeJobRecord } from '../models/job.model';
 
 @Injectable({
   providedIn: 'root'
@@ -17,21 +17,7 @@ export class JobService {
   public categories$ = this.categoriesSubject.asObservable();
 
   constructor() {
-    this.loadJobMetadata();
     this.loadJobs();
-  }
-
-  // Load job categories from Firebase or use defaults
-  private loadJobMetadata() {
-    // Load job categories from Firebase config
-    const categoriesRef = ref(db, 'config/jobCategories');
-    onValue(categoriesRef, (snapshot) => {
-      if (snapshot.val() && Array.isArray(snapshot.val())) {
-        this.categoriesSubject.next(snapshot.val());
-      }
-    }, (error) => {
-      console.log('Using default job categories:', error.message);
-    });
   }
 
   // Load all jobs from Firebase
@@ -40,12 +26,9 @@ export class JobService {
     const jobsRef = ref(db, 'jobs');
     
     onValue(jobsRef, (snapshot) => {
-      const data = snapshot.val();
+      const data = snapshot.val() as Record<string, object> | null;
       if (data) {
-        const jobs = Object.keys(data).map(key => ({
-          id: key,
-          ...data[key]
-        })) as Job[];
+        const jobs = Object.entries(data).map(([id, record]) => normalizeJobRecord(id, record));
         this.jobsSubject.next(jobs);
       } else {
         this.jobsSubject.next([]);

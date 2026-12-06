@@ -11,7 +11,7 @@
     <div class="browse-layout">
       <section class="jobs-column">
         <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-label="Selected jobs">
-          <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)"><strong><i class="bi bi-fire" aria-hidden="true"></i>{{ job.title || 'Untitled opportunity' }}</strong><span *ngIf="job.totalPosts" class="job-post-count">{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'post' : 'posts' }}</span></a></div>
+          <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)"><strong><i class="bi bi-fire" aria-hidden="true"></i>{{ job.title || 'Untitled opportunity' }}</strong><span *ngIf="job.totalPosts" class="job-post-count post-count"><i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'post' : 'posts' }}</span></a></div>
         </section>
 
         <a class="whatsapp-follow-card" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noreferrer">
@@ -28,7 +28,8 @@
         </form>
 
         <section class="job-listings-card" aria-labelledby="job-listings-heading">
-          <h2 id="job-listings-heading">{{ listingHeading }}</h2>
+          <header class="job-listings-header"><h2 id="job-listings-heading">{{ listingHeading }}</h2></header>
+          <div class="job-listings-body">
           <div *ngIf="!filteredJobs.length" class="state-panel"><strong>No matching jobs yet.</strong><span>Try another category or search term.</span></div>
 
           <div class="job-table-scroll" *ngIf="!loading && !error">
@@ -38,34 +39,45 @@
               <tbody>
                 <tr *ngFor="let job of visibleJobs; let first = first">
                   <td><div class="job-table-identity">
-                    <span class="company-badge" aria-hidden="true"><img *ngIf="jobImage(job) as image; else jobIcon" [src]="image" [alt]="job.company" loading="lazy"><ng-template #jobIcon><i *ngIf="job.jobIcon; else fallbackInitial" class="bi" [ngClass]="job.jobIcon"></i><ng-template #fallbackInitial>{{ companyInitial(job) }}</ng-template></ng-template></span>
-                    <div class="job-identity-copy"><div class="job-company-line"><span class="job-company">{{ job.company || 'Employer' }}</span><span *ngIf="job.walkInDate" class="job-company-date">Walk-in: {{ postedDate(job.walkInDate) }}</span><span *ngIf="job.lastDateToApply" class="job-company-date">Apply by: {{ postedDate(job.lastDateToApply) }}</span><span *ngIf="job.totalPosts" class="job-post-count" [class.hot-job-post-count]="job.totalPosts >= 200 || job.sector === 'Government' || job.jobType === 'Government Jobs'" [attr.title]="'Total posts: ' + job.totalPosts"><i *ngIf="job.totalPosts >= 200 || job.sector === 'Government' || job.jobType === 'Government Jobs'" class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'job' : 'jobs' }}</span><span *ngIf="first && page === 1" class="tag tag-new">New</span></div><div class="job-title-line"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></div><div class="job-listing-meta"><span>{{ job.jobType || 'Opportunity' }}</span><span *ngIf="job.privateJobType">{{ job.privateJobType }}</span><span *ngIf="job.experience">{{ job.experience }}</span><span>Posted: {{ postedDate(job.createdDate) }}</span></div></div>
+                    <span class="company-badge" aria-hidden="true"><app-company-image [image]="job.companyImage" [company]="job.company" [icon]="job.jobIcon"></app-company-image></span>
+                    <div class="job-identity-copy"><div class="job-company-line"><span class="job-company">{{ job.company || 'Employer' }}</span><span *ngIf="job.walkInDate" class="job-company-date">Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span><span *ngIf="job.lastDateToApply" class="job-company-date">Apply by: {{ postedDate(job.lastDateToApply) }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count" [attr.title]="'Total posts: ' + job.totalPosts"><i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'job' : 'jobs' }}</span><span *ngIf="first && page === 1" class="tag tag-new">New</span></div><div class="job-title-line"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></div><div class="job-listing-meta"><span>{{ job.jobType || 'Opportunity' }}</span><span *ngIf="job.experience">{{ job.experience }}</span><span>Posted: {{ postedDate(job.createdDate) }}</span></div></div>
                   </div></td>
                 </tr>
               </tbody>
             </table>
           </div>
-
-          <nav *ngIf="pageCount > 1" class="pagination" aria-label="Job pages">
+          </div>
+          <footer class="job-listings-footer" *ngIf="pageCount > 1"><nav class="pagination" aria-label="Job pages">
             <button type="button" [disabled]="page === 1" (click)="setPage(page - 1)">← Previous</button>
             <span>Page {{ page }} of {{ pageCount }}</span>
             <button type="button" [disabled]="page === pageCount" (click)="setPage(page + 1)">Next →</button>
-          </nav>
+          </nav></footer>
         </section>
 
       </section>
 
       <aside class="browse-sidebar">
-        <section class="side-section" id="government">
-          <h2>Recent government jobs</h2>
-          <a class="sidebar-job" *ngFor="let job of recentGovernmentJobs" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
-          <p *ngIf="!recentGovernmentJobs.length" class="sidebar-empty">No recent listings.</p>
-          <button class="side-link" type="button" aria-label="More government jobs" (click)="filterSidebar('Government Jobs')">More jobs →</button>
+        <section class="side-section" id="current-openings">
+          <h2>Recent current openings</h2>
+          <div class="side-section-body">
+            <a class="sidebar-job" *ngFor="let job of recentCurrentOpenings" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
+            <p *ngIf="!recentCurrentOpenings.length" class="sidebar-empty">No recent listings.</p>
+          </div>
+          <footer class="side-section-footer"><button class="side-link" type="button" aria-label="More current openings" (click)="filterSidebar('Current Openings')">More jobs →</button></footer>
         </section>
         <section *ngIf="recentWalkIns.length" class="side-section walkin-section" id="walk-ins">
           <h2>Recent walk-ins</h2>
-          <a class="sidebar-job" *ngFor="let job of recentWalkIns" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
-          <button class="side-link" type="button" aria-label="More walk-in jobs" (click)="filterSidebar('Walk-ins')">More jobs →</button>
+          <div class="side-section-body">
+            <a class="sidebar-job" *ngFor="let job of recentWalkIns" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
+          </div>
+          <footer class="side-section-footer"><button class="side-link" type="button" aria-label="More walk-in jobs" (click)="filterSidebar('Recent Walk-ins')">More jobs →</button></footer>
+        </section>
+        <section class="side-section" id="expiring-jobs">
+          <h2>Expiring soon</h2>
+          <div class="side-section-body">
+            <a class="sidebar-job" *ngFor="let item of expiringJobs" [routerLink]="jobLink(item.job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ item.job.title }}</strong><small>{{ item.job.company }} · <span class="closing-date">Closes: {{ (item.closingOn + 'T00:00:00') | date:'dd MMM yyyy' }}</span></small></span></a>
+            <p *ngIf="!expiringJobs.length" class="sidebar-empty">No jobs expiring in the next seven days.</p>
+          </div>
         </section>
       </aside>
     </div>

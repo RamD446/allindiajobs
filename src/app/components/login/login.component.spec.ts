@@ -1,7 +1,10 @@
 import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { Component } from '@angular/core';
+import { provideRouter, Router } from '@angular/router';
 import { vi } from 'vitest';
 import * as database from 'firebase/database';
+import * as XLSX from 'xlsx';
+import { Job, normalizeJobRecord } from '../../models/job.model';
 import { LoginComponent } from './login.component';
 
 vi.mock('firebase/database', () => ({
@@ -10,20 +13,36 @@ vi.mock('firebase/database', () => ({
   push: () => ({ key: 'new-job' }),
   onValue: () => () => {},
   remove: async () => {},
-  set: async () => {},
-  update: async () => {}
+  set: async () => {}
 }));
+
+vi.mock('xlsx', () => ({
+  read: () => ({ SheetNames: ['Jobs'], Sheets: { Jobs: {} } }),
+  writeFile: () => {},
+  utils: {
+    book_new: () => ({}),
+    json_to_sheet: (_rows: unknown[]) => ({}),
+    book_append_sheet: () => {},
+    sheet_to_json: () => []
+  }
+}));
+
+@Component({ template: '' })
+class JobDetailsDestination {}
 
 describe('LoginComponent job editor', () => {
   beforeEach(async () => {
     vi.spyOn(LoginComponent.prototype, 'ngOnInit').mockImplementation(() => {});
     await TestBed.configureTestingModule({
       imports: [LoginComponent],
-      providers: [provideRouter([])]
+      providers: [provideRouter([{ path: 'job/:id/:title', component: JobDetailsDestination }])]
     }).compileComponents();
   });
 
-  afterEach(() => vi.restoreAllMocks());
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
 
   it('disables sign-in for an empty email or while signing in', () => {
     const fixture = TestBed.createComponent(LoginComponent);
@@ -46,7 +65,7 @@ describe('LoginComponent job editor', () => {
     expect(button.disabled).toBe(true);
   });
 
-  async function createEditor() {
+  async function createEditor(selectIcon = true) {
     const fixture = TestBed.createComponent(LoginComponent);
     const component = fixture.componentInstance;
     component.authLoading = false;
@@ -58,6 +77,7 @@ describe('LoginComponent job editor', () => {
       getIdTokenResult: vi.fn(), reload: vi.fn(), toJSON: vi.fn()
     };
     component.startCreate();
+    if (selectIcon) component.draft.jobIcon = 'bi-bank';
     fixture.detectChanges();
     await fixture.whenStable();
     return fixture;
@@ -68,11 +88,67 @@ describe('LoginComponent job editor', () => {
     fixture.componentInstance.closeForm();
     fixture.componentInstance.jobs = Array.from({ length: count }, (_, index) => ({
       id: `job-${index + 1}`, title: `Role ${index + 1}`, company: 'Employer',
-      description: '', createdDate: '2026-01-01', jobType: index < 50 ? 'Government Jobs' : 'IT Jobs'
+      description: '', createdDate: '2026-01-01', jobType: index < 50 ? 'Current Openings' : 'Career'
     }));
     fixture.detectChanges();
     return fixture;
   }
+
+  it('navigates from each View link to the corresponding published job', async () => {
+    const fixture = await createJobList(2);
+    fixture.componentInstance.jobs[1].title = 'Developer & Analyst';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    const links = fixture.nativeElement.querySelectorAll('.admin-job-row .admin-job-actions a') as NodeListOf<HTMLAnchorElement>;
+    expect(links[0].getAttribute('href')).toBe('/job/job-1/role-1');
+    expect(links[1].getAttribute('href')).toBe('/job/job-2/developer-analyst');
+    expect(links[1].getAttribute('aria-label')).toBe('View Developer & Analyst');
+    links[1].click();
+    await fixture.whenStable();
+    expect(TestBed.inject(Router).url).toBe('/job/job-2/developer-analyst');
+  });
+
+  it('provides a navigable View link when a title has no Latin letters', async () => {
+    const fixture = await createJobList(1);
+    fixture.componentInstance.jobs[0].title = '!!!';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.admin-job-actions a')?.getAttribute('href')).toBe('/job/job-1/job');
+  });
+
+  it('shares the selected published job with its details link and dates', async () => {
+    const fixture = await createJobList(2);
+    fixture.componentInstance.jobs[1].lastDateToApply = '2026-12-01';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+
+    const buttons = fixture.nativeElement.querySelectorAll('button[aria-label^="Share "]') as NodeListOf<HTMLButtonElement>;
+    expect(buttons).toHaveLength(2);
+    buttons[1].click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const message = writeText.mock.calls[0][0] as string;
+    expect(message).toContain('Role 2');
+    expect(message).toContain(new URL('/job/job-2/role-2', window.location.origin).href);
+    expect(message).toContain('Apply by: 1 December 2026');
+    expect(fixture.nativeElement.textContent).toContain('Job message copied. Paste it to share.');
+  });
+
+  it('shows an error when sharing a published job fails', async () => {
+    const fixture = await createJobList(1);
+    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Permission denied')) } });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Share Role 1"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent)
+      .toContain('Unable to share this job.');
+  });
 
   it('paginates published jobs in groups of 50 with bounded navigation', async () => {
     vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
@@ -126,7 +202,7 @@ describe('LoginComponent job editor', () => {
     component.page = 2;
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    filter.value = 'Government Jobs';
+    filter.value = 'Current Openings';
     filter.dispatchEvent(new Event('change'));
     fixture.detectChanges();
     expect(component.page).toBe(1);
@@ -156,31 +232,64 @@ describe('LoginComponent job editor', () => {
     expect(component.noticeType).toBe(fails ? 'error' : 'success');
   });
 
-  it('only shows private hiring choices for the Private sector', async () => {
+  it('offers only the six job types and no Sector or private hiring controls', async () => {
     const fixture = await createEditor();
     const element: HTMLElement = fixture.nativeElement;
-    expect(element.querySelectorAll('input[name="privateJobType"]').length).toBe(0);
-
-    fixture.componentInstance.draft.sector = 'Private';
-    fixture.componentInstance.onSectorChange();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(element.querySelectorAll('input[name="privateJobType"]').length).toBe(2);
-    expect(element.querySelector('input[name="privateJobType"]:checked')).toBeNull();
-
-    fixture.componentInstance.draft.sector = 'Government';
-    fixture.componentInstance.onSectorChange();
-    fixture.detectChanges();
-    await fixture.whenStable();
-    expect(element.querySelectorAll('input[name="privateJobType"]').length).toBe(0);
+    expect(fixture.componentInstance.jobTypes).toEqual([
+      'Current Openings', 'Upcoming Jobs', 'Career', 'Syllabus', 'Results', 'Recent Walk-ins'
+    ]);
+    expect(element.querySelectorAll('input[name="jobType"]')).toHaveLength(6);
+    expect(element.querySelector('input[name="sector"]')).toBeNull();
+    expect(element.querySelector('input[name="privateJobType"]')).toBeNull();
+    expect(element.querySelector('input[name="walkInDrive"]')).toBeNull();
   });
 
-  it('uses the rich-text editor for full notification', async () => {
+  it('requires an icon selection and saves the selected icon', async () => {
+    const fixture = await createEditor(false);
+    const component = fixture.componentInstance;
+    component.draft.title = 'New role';
+    component.draft.company = 'Employer';
+    const save = vi.spyOn(database, 'set');
+    expect(fixture.nativeElement.querySelector('input[name="jobIcon"]:checked')).toBeNull();
+
+    await component.saveJob();
+    fixture.detectChanges();
+    expect(save).not.toHaveBeenCalled();
+    expect(fixture.nativeElement.querySelector('#job-icon-error')?.textContent).toContain('Select a job icon');
+
+    const bank = [...fixture.nativeElement.querySelectorAll('input[name="jobIcon"]') as NodeListOf<HTMLInputElement>]
+      .find((input) => input.parentElement?.textContent?.trim() === 'Bank')!;
+    bank.click();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    expect(fixture.nativeElement.querySelector('#job-icon-error')).toBeNull();
+    await component.saveJob();
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ jobIcon: 'bi-bank' }));
+  });
+
+  it('shows company images, selected icons, and globe fallbacks in the dashboard', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    component.closeForm();
+    component.jobs = [
+      { id: 'one', title: 'One', company: 'Employer', description: '', createdDate: '', companyImage: 'https://example.test/logo.png', jobIcon: 'bi-bank' },
+      { id: 'two', title: 'Two', company: 'Employer', description: '', createdDate: '', jobIcon: 'bi-laptop' },
+      { id: 'three', title: 'Three', company: 'Employer', description: '', createdDate: '' }
+    ];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const badges = fixture.nativeElement.querySelectorAll('.admin-job-badge') as NodeListOf<HTMLElement>;
+    expect(badges[0].querySelector('img')?.getAttribute('src')).toBe('https://example.test/logo.png');
+    expect(badges[1].querySelector('.bi-laptop')).not.toBeNull();
+    expect(badges[2].querySelector('.bi-globe')).not.toBeNull();
+  });
+
+  it('uses the rich-text editor only for the English full notification', async () => {
     const fixture = await createEditor();
     const element: HTMLElement = fixture.nativeElement;
 
     expect(element.querySelector('app-tiptap-editor[name="fullJobInformation"]')).not.toBeNull();
-    expect(element.querySelector('app-tiptap-editor[name="teluguJobFullInformation"]')).not.toBeNull();
+    expect(element.querySelector('app-tiptap-editor[name="teluguJobFullInformation"]')).toBeNull();
     expect(element.querySelector('textarea[name="fullJobInformation"]')).toBeNull();
   });
 
@@ -227,14 +336,14 @@ describe('LoginComponent job editor', () => {
     expect(component.draft.company).toBe('Legacy Company');
   });
 
-  it('offers upcoming government jobs and preserves them when editing', async () => {
+  it('offers Upcoming Jobs and preserves the job type when editing', async () => {
     const fixture = await createEditor();
     const element: HTMLElement = fixture.nativeElement;
     const choices = [...element.querySelectorAll('input[name="jobType"]')];
     expect(choices.map((input) => input.parentElement?.textContent?.trim()))
-      .toEqual(['Current jobs', 'Upcoming jobs', 'Results', 'Syllabus']);
+      .toEqual(['Current Openings', 'Upcoming Jobs', 'Career', 'Syllabus', 'Results', 'Recent Walk-ins']);
     const upcoming = [...element.querySelectorAll<HTMLInputElement>('input[name="jobType"]')]
-      .find((input) => input.parentElement?.textContent?.trim() === 'Upcoming jobs');
+      .find((input) => input.parentElement?.textContent?.trim() === 'Upcoming Jobs');
     expect(upcoming).toBeDefined();
     upcoming?.click();
     fixture.detectChanges();
@@ -242,8 +351,28 @@ describe('LoginComponent job editor', () => {
     expect(fixture.componentInstance.draft.jobType).toBe('Upcoming Jobs');
 
     fixture.componentInstance.startEdit({ ...fixture.componentInstance.draft, id: 'upcoming-job' });
-    expect(fixture.componentInstance.draft.sector).toBe('Government');
     expect(fixture.componentInstance.draft.jobType).toBe('Upcoming Jobs');
+  });
+
+  it('defaults to active and saves, displays, and edits an inactive status', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    expect(component.draft.status).toBe('Active');
+    const inactive = fixture.nativeElement.querySelector('input[name="jobStatus"][value="Inactive"]') as HTMLInputElement;
+    inactive.click();
+    fixture.detectChanges();
+    expect(component.draft.status).toBe('Inactive');
+    component.draft.title = 'Inactive role';
+    component.draft.company = 'Employer';
+    const save = vi.spyOn(database, 'set');
+    await component.saveJob();
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ status: 'Inactive' }));
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.admin-job-info')?.textContent).toContain('Inactive');
+    component.startEdit(component.jobs[0]);
+    expect(component.draft.status).toBe('Inactive');
+    component.startEdit({ ...component.jobs[0], status: undefined });
+    expect(component.draft.status).toBe('Active');
   });
 
   it('prefills the author and saves the default when the field is cleared', async () => {
@@ -296,36 +425,152 @@ describe('LoginComponent job editor', () => {
     }));
   });
 
-  it('does not silently select Non-walk-in when saving or reopening an unselected job', async () => {
+  it('normalizes legacy job classifications and does not save removed classification fields', async () => {
     const fixture = await createEditor();
     const component = fixture.componentInstance;
-    component.draft.sector = 'Private';
-    component.onSectorChange();
-    component.draft.title = 'New role';
-    component.draft.company = 'Employer';
-    const save = vi.spyOn(database, 'set');
+    const legacyJob = {
+      ...component.draft, id: 'legacy-job', title: 'Legacy role', company: 'Employer',
+      jobType: 'IT Jobs', sector: 'Private', privateJobType: 'Walk-in', walkInDrive: true,
+      walkInDate: '2026-12-01'
+    };
+    component.startEdit(normalizeJobRecord('legacy-job', legacyJob));
+    expect(component.draft.jobType).toBe('Recent Walk-ins');
+    expect('sector' in component.draft).toBe(false);
+    expect('privateJobType' in component.draft).toBe(false);
+    expect('walkInDrive' in component.draft).toBe(false);
 
+    const save = vi.spyOn(database, 'set');
     await component.saveJob();
 
     expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
-      privateJobType: null, walkInDrive: false, walkInDate: ''
+      jobType: 'Recent Walk-ins', walkInDate: '2026-12-01'
     }));
-    component.startEdit(component.jobs[0]);
-    expect(component.draft.privateJobType).toBeNull();
+    expect(save.mock.calls[0][1]).not.toHaveProperty('sector');
+    expect(save.mock.calls[0][1]).not.toHaveProperty('privateJobType');
+    expect(save.mock.calls[0][1]).not.toHaveProperty('walkInDrive');
   });
 
-  it('retains explicit hiring choices and resets them when switching sectors', async () => {
+  it('uses the Recent Walk-ins job type to show and save its date', async () => {
     const fixture = await createEditor();
     const component = fixture.componentInstance;
-    for (const privateJobType of ['Walk-in', 'Non-walk-in'] as const) {
-      component.startEdit({ ...component.draft, sector: 'Private', privateJobType });
-      expect(component.draft.privateJobType).toBe(privateJobType);
-    }
-    component.draft.sector = 'Government';
-    component.onSectorChange();
-    component.draft.sector = 'Private';
-    component.onSectorChange();
-    expect(component.draft.privateJobType).toBeNull();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(component.jobTypes).toContain('Recent Walk-ins');
+    expect(element.textContent).toContain('Recent Walk-ins');
+    component.draft.jobType = 'Recent Walk-ins';
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.querySelector('input[name="walkInDate"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('input[name="walkInEndDate"]')).not.toBeNull();
+    expect(fixture.nativeElement.querySelector('input[name="lastDateToApply"]')).toBeNull();
+
+    component.draft.title = 'Recent walk-in role';
+    component.draft.company = 'Employer';
+    component.draft.walkInDate = '2026-12-01';
+    component.draft.walkInEndDate = '2026-12-02';
+    const save = vi.spyOn(database, 'set');
+    await component.saveJob();
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({
+      jobType: 'Recent Walk-ins',
+      walkInDate: '2026-12-01', walkInEndDate: '2026-12-02'
+    }));
+    component.startEdit(component.jobs[0]);
+    expect(component.draft.walkInEndDate).toBe('2026-12-02');
+    expect(save.mock.calls[0][1]).not.toHaveProperty('sector');
+    expect(save.mock.calls[0][1]).not.toHaveProperty('privateJobType');
+    expect(save.mock.calls[0][1]).not.toHaveProperty('walkInDrive');
+  });
+
+  it('rejects a walk-in end date without a start or before the start', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    component.draft.title = 'Walk-in role';
+    component.draft.jobType = 'Recent Walk-ins';
+    component.draft.walkInEndDate = '2026-06-12';
+    const save = vi.spyOn(database, 'set');
+    await component.saveJob();
+    expect(save).not.toHaveBeenCalled();
+    expect(component.notice).toContain('walk-in start date');
+    component.draft.walkInDate = '2026-06-13';
+    await component.saveJob();
+    expect(save).not.toHaveBeenCalled();
+    expect(component.formOpen).toBe(true);
+    component.draft.walkInEndDate = '2026-06-13';
+    await component.saveJob();
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ walkInEndDate: '2026-06-13' }));
+  });
+
+  it('exports jobs with a single canonical job type column', async () => {
+    const fixture = await createEditor();
+    fixture.componentInstance.jobs = [{
+      id: 'walk-in', title: 'Recent walk-in role', company: 'Employer',
+      jobType: 'Recent Walk-ins', status: 'Inactive', description: '', createdDate: '', walkInDate: '2026-12-01', walkInEndDate: '2026-12-02'
+    } satisfies Job];
+    const sheet = vi.spyOn(XLSX.utils, 'json_to_sheet');
+
+    fixture.componentInstance.exportJobs();
+
+    const rows = sheet.mock.calls[0][0] as Array<Record<string, unknown>>;
+    const headers = sheet.mock.calls[0][1]?.header;
+    expect(rows[0]).toMatchObject({ 'Job type': 'Recent Walk-ins', 'Job status': 'Inactive', 'Walk-in date': '2026-12-01', 'Walk-in end date': '2026-12-02' });
+    expect(headers).toContain('Walk-in end date');
+    expect(headers).toContain('Job status');
+    expect(rows[0]).not.toHaveProperty('Sector');
+    expect(rows[0]).not.toHaveProperty('Private hiring type');
+    expect(headers).not.toContain('Sector');
+    expect(headers).not.toContain('Private hiring type');
+  });
+
+  it('imports legacy classification columns into the single job type field', async () => {
+    const fixture = await createEditor();
+    const row = {
+      'Job title': 'Walk-in role', Company: 'Employer', 'Job type': 'IT Jobs',
+      Sector: 'Private', 'Private hiring type': 'Walk-in', 'Walk-in date': '2026-12-01', 'Walk-in end date': '2026-12-02', 'Job status': 'inactive'
+    };
+    vi.spyOn(XLSX.utils, 'sheet_to_json').mockReturnValue([row] as never);
+    const add = vi.spyOn(database, 'push');
+    const event = {
+      target: {
+        files: [{ arrayBuffer: async () => new ArrayBuffer(0) }],
+        value: 'jobs.xlsx'
+      }
+    } as unknown as Event;
+
+    await fixture.componentInstance.importJobs(event);
+
+    expect(add).toHaveBeenCalled();
+    const saved = add.mock.calls[0][1] as Record<string, unknown>;
+    expect(saved).toMatchObject({ jobType: 'Recent Walk-ins', status: 'Inactive', walkInDate: '2026-12-01', walkInEndDate: '2026-12-02' });
+    expect(saved).not.toHaveProperty('sector');
+    expect(saved).not.toHaveProperty('privateJobType');
+    expect(saved).not.toHaveProperty('walkInDrive');
+  });
+
+  it('rejects an invalid imported walk-in range', async () => {
+    const fixture = await createEditor();
+    vi.spyOn(XLSX.utils, 'sheet_to_json').mockReturnValue([{
+      'Job title': 'Role', Company: 'Employer', 'Job type': 'Recent Walk-ins',
+      'Walk-in date': '2026-06-13', 'Walk-in end date': '2026-06-12'
+    }] as never);
+    const add = vi.spyOn(database, 'push');
+    const event = { target: { files: [{ arrayBuffer: async () => new ArrayBuffer(0) }], value: 'jobs.xlsx' } } as unknown as Event;
+    await fixture.componentInstance.importJobs(event);
+    expect(add).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.notice).toContain('Invalid walk-in dates');
+  });
+
+  it('defaults missing spreadsheet status to active and rejects invalid values', async () => {
+    const fixture = await createEditor();
+    const row = { 'Job title': 'Role', Company: 'Employer' };
+    const read = vi.spyOn(XLSX.utils, 'sheet_to_json').mockReturnValue([row] as never);
+    const add = vi.spyOn(database, 'push');
+    const event = { target: { files: [{ arrayBuffer: async () => new ArrayBuffer(0) }], value: 'jobs.xlsx' } } as unknown as Event;
+    await fixture.componentInstance.importJobs(event);
+    expect(add.mock.calls[0][1]).toMatchObject({ status: 'Active' });
+    add.mockClear();
+    read.mockReturnValue([{ ...row, 'Job status': 'paused' }] as never);
+    await fixture.componentInstance.importJobs(event);
+    expect(add).not.toHaveBeenCalled();
+    expect(fixture.componentInstance.notice).toContain('Invalid job status');
   });
 
   it('leaves the video empty by default and preserves a supplied video through save and edit', async () => {
@@ -343,21 +588,38 @@ describe('LoginComponent job editor', () => {
     expect(component.draft.youtubeUrl).toBe(youtubeUrl);
   });
 
-  it('saves and restores Telugu full notification content', async () => {
+  it('does not save Telugu full notification content', async () => {
     const fixture = await createEditor();
     const component = fixture.componentInstance;
-    expect(component.draft.teluguJobFullInformation).toBe('');
+    expect('teluguJobFullInformation' in component.draft).toBe(false);
     component.draft.title = 'New role';
     component.draft.company = 'Employer';
-    const teluguJobFullInformation = '<p>తెలుగు ఉద్యోగ వివరాలు</p>';
-    component.draft.teluguJobFullInformation = teluguJobFullInformation;
     const save = vi.spyOn(database, 'set');
 
     await component.saveJob();
 
-    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ teluguJobFullInformation }));
-    component.startEdit(component.jobs[0]);
-    expect(component.draft.teluguJobFullInformation).toBe(teluguJobFullInformation);
+    expect(save).toHaveBeenCalled();
+    expect(save.mock.calls[0][1]).not.toHaveProperty('teluguJobFullInformation');
+  });
+
+  it('drops legacy Telugu notification content when editing an existing job', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    const legacyJob = {
+      ...component.draft,
+      id: 'legacy-job',
+      title: 'Legacy role',
+      company: 'Employer'
+    };
+    Object.assign(legacyJob, { teluguJobFullInformation: '<p>Legacy Telugu details</p>' });
+    component.startEdit(legacyJob);
+    expect('teluguJobFullInformation' in component.draft).toBe(false);
+    const save = vi.spyOn(database, 'set');
+
+    await component.saveJob();
+
+    expect(save).toHaveBeenCalled();
+    expect(save.mock.calls[0][1]).not.toHaveProperty('teluguJobFullInformation');
   });
 
   it('rejects invalid video URLs without publishing', async () => {

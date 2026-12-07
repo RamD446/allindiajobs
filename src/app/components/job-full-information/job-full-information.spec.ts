@@ -78,14 +78,20 @@ describe('Job detail video', () => {
     const sidebar = fixture.nativeElement.querySelector('.detail-sidebar') as HTMLElement;
     const walkIns = sidebar.querySelector('#walk-ins');
     const expiring = sidebar.querySelector('#expiring-jobs');
-    expect(walkIns?.previousElementSibling?.classList.contains('related-sidebar')).toBe(true);
-    expect(expiring?.previousElementSibling).toBe(walkIns);
+    expect(sidebar.firstElementChild).toBe(expiring);
+    expect(walkIns?.previousElementSibling).toBe(expiring);
+    expect(walkIns?.nextElementSibling?.classList.contains('related-sidebar')).toBe(true);
     expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
     expect(walkIns?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/walk-in/walk-in');
     expect(walkIns?.querySelector('footer a')?.getAttribute('href')).toBe('/jobcategories/recent-walk-ins');
     expect(expiring?.querySelectorAll('.sidebar-job')).toHaveLength(1);
     expect(expiring?.querySelector('.closing-date')?.textContent).toContain('Closes:');
     expect(sidebar.textContent).not.toContain('Inactive');
+    component.sidebarJobs = [];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(sidebar.querySelector('#walk-ins')).toBeNull();
+    expect(expiring?.nextElementSibling?.classList.contains('related-sidebar')).toBe(true);
   });
 
   it('shows a walk-in date range and retains single-date display', () => {

@@ -37,7 +37,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
 
   private cachedYoutubeUrl = '';
   private cachedVideoUrl: SafeResourceUrl | null = null;
-  videoWatchUrl = '';
 
   get videoUrl(): SafeResourceUrl | null {
     const value = this.job?.youtubeUrl || '';
@@ -45,7 +44,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
       this.cachedYoutubeUrl = value;
       const embedUrl = youtubeEmbedUrl(value);
       this.cachedVideoUrl = embedUrl ? this.sanitizer.bypassSecurityTrustResourceUrl(embedUrl) : null;
-      this.videoWatchUrl = embedUrl ? `https://www.youtube.com/watch?v=${embedUrl.split('/').pop()}` : '';
     }
     return this.cachedVideoUrl;
   }

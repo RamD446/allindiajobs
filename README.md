@@ -21,7 +21,7 @@ Job type filters use `/jobcategories/<category>` URLs. The six job types are
 Current Openings, Upcoming Jobs, Career, Syllabus, Results, and Recent Walk-ins.
 Searches use the `q` query parameter and can be combined with a category. The
 main job card labels the current category or search results and shows job
-titles with posted dates and View actions in a table. It shows pagination
+linked titles with posted dates in a table. It shows pagination
 in its footer when more than one page is available. The
 Top 6 jobs appear only on the unfiltered home page. Older government, private,
 and walk-in category links remain supported and map to the new job types.
@@ -60,9 +60,9 @@ and private hiring type are not part of job records or spreadsheet exports.
 Legacy job records and spreadsheet columns are normalized when loaded/imported.
 Career Links retain their separate Sector field. Telugu full notifications are
 not edited, imported, exported, or displayed.
-The job editor requires an icon selection. Job listings show the company image
-when available, otherwise the selected icon; older jobs without an icon show a
-globe. Failed company images use the same icon fallback.
+The job editor requires an icon selection. Job listings and details show the
+company image when available, otherwise the selected icon; older jobs without
+an icon show a globe. Failed company images use the same icon fallback.
 Recent Walk-ins can have an optional end date. A date range is shown on listings,
 job details, and shared messages; existing single-date jobs remain unchanged.
 Spreadsheet import/export includes Walk-in end date (YYYY-MM-DD).
@@ -77,8 +77,6 @@ on the job-details page using YouTube's privacy-enhanced player. Spreadsheet
 import/export preserves this field as `YouTube URL`.
 The site's Content Security Policy permits `https://www.youtube-nocookie.com`
 in `frame-src` for this embedded player.
-The video section also offers a direct YouTube link for browsers that cannot
-play the embed, including embedded previews with limited media-codec support.
 
 ## Code scaffolding
 

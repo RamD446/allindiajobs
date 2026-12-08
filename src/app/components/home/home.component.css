@@ -44,9 +44,6 @@
 .job-table { background: transparent; border-collapse: collapse; table-layout: fixed; width: 100%; }
 .job-table td { border-top: 1px solid #90ace8; line-height: 1.35; overflow-wrap: anywhere; padding: 6px 4px; vertical-align: middle; }
 .job-table tbody tr:hover td { background: #f8faff; }
-.job-action-column { width: 72px; }
-.job-view-link { align-items: center; background: #4058b8; border-radius: 8px; color: #fff; display: inline-flex; font-size: 13px; font-weight: 700; justify-content: center; min-height: 36px; padding: 6px 10px; text-decoration: none; }
-.job-view-link:hover { background: #30499f; color: #fff; }
 .job-table-identity { align-items: flex-start; display: flex; gap: 6px; min-width: 0; }
 .job-identity-copy { min-width: 0; }
 .company-badge { align-items: center; background: #f0f4ff; border: 1px solid #e0e8fa; border-radius: 10px; color: #385dc5; display: flex; flex: 0 0 36px; font-size: 18px; height: 36px; justify-content: center; overflow: hidden; }
@@ -97,20 +94,19 @@
   .browse-layout { grid-template-columns: minmax(0, 1fr); }
   .browse-sidebar { margin-top: 4px; }
   .home-actions { flex-wrap: wrap; }
-  .home-search-bar { flex-basis: 100%; }
-  .home-social-links { justify-content: center; width: 100%; }
-  .home-social-links a { flex: 1 1 0; font-size: 11px; gap: 4px; min-height: 56px; min-width: 0; padding: 0 4px; }
-  .home-social-links i { font-size: 30px; }
+  .home-search-bar { flex-basis: 100%; margin: 0 auto; max-width: 290px; min-height: 38px; }
+  .home-search-bar button { height: 30px; }
+  .home-social-links { justify-content: center; margin: 0 auto; max-width: 290px; width: 100%; }
+  .home-social-links a { flex: 1 1 0; font-size: 11px; gap: 4px; min-height: 44px; min-width: 0; padding: 0 4px; }
+  .home-social-links i { font-size: 23px; }
   .home-social-links span { display: inline; overflow-wrap: anywhere; }
   .top-jobs-grid { display: grid; gap: 5px; grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .top-job-link { font-size: 12px; line-height: 1.25; margin-bottom: 0; padding: 5px 6px; }
+  .top-job-link { font-size: 12px; line-height: 1.25; margin-bottom: 0; padding: 7px 8px; }
   .top-job-link strong { font-size: 12px; line-height: inherit; }
   .top-job-link .job-post-count { font-size: 11px; line-height: inherit; margin-left: 4px; }
   .job-listings-body { padding: 0 8px; }
-  .job-action-column { width: 54px; }
   .job-table td { padding: 5px 2px; }
   .job-table-identity { gap: 6px; }
   .company-badge { flex-basis: 32px; font-size: 16px; height: 32px; }
-  .job-view-link { min-height: 36px; padding: 6px; }
   .pagination button { padding: 0 9px; }
 }

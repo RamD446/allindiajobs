@@ -33,15 +33,13 @@
 
           <div class="job-table-scroll" *ngIf="!loading && !error">
             <table class="job-table" aria-label="Job listings">
-              <colgroup><col><col class="job-action-column"></colgroup>
-              <thead class="visually-hidden"><tr><th scope="col">Job Title</th><th scope="col">Action</th></tr></thead>
+              <thead class="visually-hidden"><tr><th scope="col">Job Title</th></tr></thead>
               <tbody>
                 <tr *ngFor="let job of visibleJobs">
                   <td><div class="job-table-identity">
                     <span class="company-badge" aria-hidden="true"><app-company-image [image]="job.companyImage" [company]="job.company" [icon]="job.jobIcon"></app-company-image></span>
                     <div class="job-identity-copy"><div class="job-company-line" *ngIf="job.walkInDate || job.lastDateToApply || job.totalPosts"><span *ngIf="job.walkInDate" class="job-company-date">Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span><span *ngIf="job.lastDateToApply" class="job-company-date">Apply by: {{ postedDate(job.lastDateToApply) }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count" [attr.title]="'Total posts: ' + job.totalPosts"><i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'job' : 'jobs' }}</span></div><div class="job-title-line"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></div><div class="job-posted-date">Posted: <time [attr.datetime]="job.createdDate || null">{{ postedDate(job.createdDate) }}</time></div></div>
                   </div></td>
-                  <td><a class="job-view-link" [routerLink]="jobLink(job)" [attr.aria-label]="'View ' + (job.title || 'Untitled opportunity')">View</a></td>
                 </tr>
               </tbody>
             </table>

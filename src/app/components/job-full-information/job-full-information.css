@@ -18,17 +18,13 @@
 .detail-title-block { grid-column: 2; grid-row: 1; min-width: 0; }
 .detail-company-line { align-items: center; display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 6px; }
 .eyebrow { color: #4c5f9b; font-size: 12px; font-weight: 750; letter-spacing: .08em; margin: 0 0 8px; }
-.detail-title-block .eyebrow { color: #831843; margin: 0; text-transform: uppercase; }
 .detail-walkin-date, .detail-heading .detail-post-count { background: #fff; border: 1px solid #e5e9f4; border-radius: 0; color: #825223; font-size: 12px; font-weight: 650; line-height: 1.4; padding: 4px 9px; }
 .detail-heading .detail-post-count { color: #b83e28; }
 .detail-title-block h1 { color: #4a1435; font-size: clamp(24px, 2.5vw, 32px); font-weight: 750; letter-spacing: -.025em; line-height: 1.2; margin: 0 0 9px; overflow-wrap: anywhere; }
 .detail-tags { display: flex; flex-wrap: wrap; gap: 7px; }
 .detail-tags span { background: #e4e9ff; border-radius: 0; color: #3545a5; font-size: 12px; font-weight: 700; padding: 4px 9px; }
 .detail-tags span:nth-child(2) { background: #dcf5ed; color: #126449; }
-.detail-facts { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 16px; grid-column: 2; grid-row: 2; }
-.detail-facts div { align-items: center; color: #831843; display: flex; font-size: 13px; gap: 6px; min-width: 0; overflow-wrap: anywhere; }
-.detail-facts i { color: #9d174d; }
-.detail-heading-actions { align-items: center; display: flex; flex-wrap: wrap; gap: 10px; grid-column: 2; grid-row: 3; }
+.detail-heading-actions { align-items: stretch; display: flex; gap: 10px; grid-column: 2; grid-row: 2; min-width: 0; }
 .icon-button, .detail-whatsapp-link { align-items: center; border-radius: 10px; display: inline-flex; font: inherit; font-size: 13px; font-weight: 700; gap: 8px; justify-content: center; min-height: 42px; padding: 9px 14px; text-decoration: none; }
 .icon-button { background: #fff; border: 1px solid #cdd8f2; color: #354fa7; cursor: pointer; }
 .detail-whatsapp-link { background: #147d52; border: 1px solid #147d52; color: #fff; }
@@ -52,17 +48,15 @@
 .info-table td { color: #35435c; }
 .job-glance-table tr:nth-child(even) td { background: #fafbff; }
 .important-links-section { border-bottom: 1px solid #e8edf5; padding: 16px 0; }
-.important-links-table thead th { background: #4058b8; color: #fff; letter-spacing: .04em; text-align: center; }
+.important-links-table thead th, .publication-table thead th { background: #4058b8; color: #fff; letter-spacing: .04em; text-align: center; }
 .important-links-table a { color: #3159bc; font-weight: 700; }
+.publication-card { margin: 12px 0; }
 .job-video { aspect-ratio: 16 / 9; border: 0; border-radius: 12px; display: block; margin-top: 10px; width: 100%; }
-.video-help { color: #596986; font-size: 14px; line-height: 1.6; margin: 10px 0 0; }
-.video-help a { color: #3159bc; }
 
 .notification-heading { margin: 14px 0 0; }
 .notification-heading a { align-items: center; background: #6042bd; border: 1px solid #6042bd; border-radius: 0; display: grid; gap: 4px 10px; grid-template-columns: minmax(0, 1fr) 36px; padding: 10px 12px; text-decoration: none; }
-.read-also-label { color: #fff; font-size: 11px; font-weight: 750; grid-column: 1; letter-spacing: .08em; }
 .read-also-title { color: #bfdbfe; font-size: 15px; font-weight: 700; grid-column: 1; line-height: 1.45; overflow-wrap: anywhere; }
-.notification-heading a > i { align-items: center; background: #e5dfff; border-radius: 50%; color: #6042bd; display: flex; grid-column: 2; grid-row: 1 / span 2; height: 36px; justify-content: center; width: 36px; }
+.notification-heading a > i { align-items: center; background: #e5dfff; border-radius: 50%; color: #6042bd; display: flex; grid-column: 2; grid-row: 1; height: 36px; justify-content: center; width: 36px; }
 .notification-heading a:hover { background: #4e329f; }
 .popular-companies { padding: 10px 0; }
 .popular-companies .eyebrow { font-size: 10px; margin-bottom: 4px; }
@@ -102,7 +96,8 @@
   .detail-heading { gap: 8px; grid-template-columns: 48px minmax(0, 1fr); padding: 12px; }
   .company-badge.large { font-size: 22px; height: 48px; width: 48px; }
   .detail-title-block h1 { font-size: 23px; }
-  .detail-facts, .detail-heading-actions { grid-column: 1 / -1; }
+  .detail-heading-actions { gap: 6px; }
+  .detail-heading-actions > * { flex: 1 1 0; font-size: 12px; min-width: 0; padding: 8px 6px; text-align: center; }
   .breadcrumbs { flex-wrap: nowrap; }
   .breadcrumbs > :not(.breadcrumb-title) { flex-shrink: 0; }
   .breadcrumbs > :nth-child(3) { max-width: 35%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }

@@ -37,7 +37,7 @@ describe('Home category routes', () => {
     await TestBed.configureTestingModule({ providers: [provideRouter(routes)] }).compileComponents();
   });
 
-  it('shows the banner and waiting text while the home page is loading', async () => {
+  it('shows the banner and finding jobs text while the home page is loading', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = true;
@@ -47,8 +47,9 @@ describe('Home category routes', () => {
     const loading = harness.routeNativeElement?.querySelector('.portal-loading-state');
     expect(loading?.querySelector('img')?.getAttribute('src'))
       .toBe('assets/images/FreejobUpdates%20Logo%20Banner.png');
-    expect(loading?.textContent).toContain('Waiting...');
-    expect(loading?.querySelector('.spinner-grow')).toBeNull();
+    expect(loading?.textContent).toContain('Finding jobs...');
+    expect(loading?.querySelector('.loading-icon')?.getAttribute('aria-hidden')).toBe('true');
+    expect(loading?.querySelector('.loading-spinner')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('updates all homepage sections when job status changes and keeps legacy jobs active', async () => {
@@ -187,7 +188,7 @@ describe('Home category routes', () => {
     expect(youtube.querySelector('.bi-youtube')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('shows the title and a view action in the job table', async () => {
+  it('shows a linked title without a view action in the job table', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -197,14 +198,14 @@ describe('Home category routes', () => {
 
     const element: HTMLElement = harness.routeNativeElement!;
     expect([...element.querySelectorAll('.job-table thead th')].map((cell) => cell.textContent?.trim()))
-      .toEqual(['Job Title', 'Action']);
+      .toEqual(['Job Title']);
     expect(element.querySelector('.job-table thead')?.classList.contains('visually-hidden')).toBe(true);
     expect(element.querySelector('.job-title-link')?.getAttribute('href'))
       .toBe('/job/current/analyst');
     expect(element.querySelector('.job-title-line')?.nextElementSibling?.textContent?.trim())
       .toBe(`Posted: ${component.postedDate(currentJob.createdDate)}`);
-    expect(element.querySelector('.job-view-link')?.getAttribute('href')).toBe('/job/current/analyst');
-    expect(element.querySelector('.job-view-link')?.getAttribute('aria-label')).toBe('View Analyst');
+    expect(element.querySelector('.job-view-link')).toBeNull();
+    expect(element.querySelectorAll('.job-table tbody tr:first-child td')).toHaveLength(1);
     expect(element.querySelector('.job-table tbody tr:first-child .tag-new')).toBeNull();
     expect(element.querySelector('.job-table-identity')?.textContent).not.toContain(currentJob.company);
     const secondJob = element.querySelectorAll('.job-table-identity')[1];

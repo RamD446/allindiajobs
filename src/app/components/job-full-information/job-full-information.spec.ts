@@ -53,34 +53,36 @@ describe('Job detail video', () => {
     expect(component.popularCompanies).toHaveLength(2);
   });
 
-  it('shows creation date and author with icons above the share actions', () => {
+  it('shows publication details after important links rather than in the header', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;
     component.loading = false;
     component.job = {
       id: 'job', title: 'Analyst', company: 'Bank', description: '', createdDate: '2026-12-06',
-      createdBy: 'FreeJobUpdates - Team', walkInDate: '2026-12-10', totalPosts: 5
+      createdBy: 'FreeJobUpdates - Team', walkInDate: '2026-12-10', totalPosts: 5,
+      otherLink: 'https://example.test/apply'
     };
     fixture.detectChanges();
     const heading: HTMLElement = fixture.nativeElement.querySelector('.detail-heading');
     const company = heading.querySelector('.detail-company-line');
-    const facts = heading.querySelector('.detail-facts');
-    expect(company?.textContent).toContain('Bank');
+    const facts = fixture.nativeElement.querySelector('.publication-card') as HTMLElement;
+    expect(company?.textContent).not.toContain('Bank');
     expect(company?.textContent).toContain('Walk-in date:');
     expect(company?.textContent).toContain('5 jobs');
     expect(company?.querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
-    expect(facts?.nextElementSibling?.classList.contains('detail-heading-actions')).toBe(true);
-    expect(facts?.querySelector('.bi-calendar3[aria-hidden="true"]')).not.toBeNull();
-    expect(facts?.querySelector('.visually-hidden')?.textContent).toBe('Created date:');
+    expect(heading.querySelector('.detail-heading-actions')).not.toBeNull();
+    expect(heading.textContent).not.toContain('FreeJobUpdates - Team');
+    expect(facts.previousElementSibling?.classList.contains('important-links-section')).toBe(true);
+    expect([...facts.querySelectorAll('tbody th')].map((cell) => cell.textContent?.trim()))
+      .toEqual(['Published by', 'Created date']);
     expect(facts?.textContent).toContain('6 December 2026');
-    expect(facts?.querySelector('.bi-person[aria-hidden="true"]')).not.toBeNull();
-    expect(facts?.querySelectorAll('.visually-hidden')[1]?.textContent).toBe('Created by:');
     expect(facts?.textContent).toContain('FreeJobUpdates - Team');
     expect(heading.textContent).not.toContain('Posted:');
     component.job.createdBy = '';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(heading.querySelector('.detail-facts .bi-person')).toBeNull();
+    expect(facts.textContent).not.toContain('Published by');
+    expect(facts.textContent).toContain('6 December 2026');
   });
 
   it('shows active walk-ins and upcoming deadlines from all jobs in separate sidebar cards', () => {
@@ -243,7 +245,7 @@ describe('Job detail video', () => {
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     const heading = element.querySelector('.notification-heading');
-    expect(heading?.querySelector('.read-also-label')?.textContent?.trim()).toBe('READ ALSO');
+    expect(heading?.querySelector('.read-also-label')).toBeNull();
     expect(heading?.querySelector('.read-also-title')?.textContent?.trim()).toBe('Latest opening');
     expect(heading?.querySelector('a')?.getAttribute('href')).toBe('/job/latest/latest-opening');
     expect(heading?.nextElementSibling?.querySelector('.eyebrow')?.textContent).toBe('MORE INFORMATION:');
@@ -327,13 +329,11 @@ describe('Job detail video', () => {
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('iframe')?.getAttribute('src'))
       .toBe('https://www.youtube-nocookie.com/embed/8Tr_JiktpBk');
-    expect(element.querySelector('.video-help a')?.getAttribute('href'))
-      .toBe('https://www.youtube.com/watch?v=8Tr_JiktpBk');
+    expect(element.querySelector('.video-help')).toBeNull();
     component.job.youtubeUrl = '';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
     expect(element.querySelector('iframe')).toBeNull();
-    expect(element.querySelector('.video-help a')).toBeNull();
     component.job.youtubeUrl = 'https://example.test/video';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();

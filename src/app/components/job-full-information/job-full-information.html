@@ -7,15 +7,14 @@
         <div class="company-badge large" aria-hidden="true">
           <app-company-image [image]="currentJob.companyImage" [company]="currentJob.company" [icon]="currentJob.jobIcon"></app-company-image>
         </div>
-        <div class="detail-title-block"><div class="detail-company-line"><p class="eyebrow">{{ currentJob.company || 'EMPLOYER' }}</p><span *ngIf="currentJob.walkInDate" class="detail-walkin-date">Walk-in date: {{ formatWalkInDate(currentJob.walkInDate, currentJob.walkInEndDate, displayDate) }}</span><span *ngIf="currentJob.lastDateToApply" class="detail-walkin-date">Apply by: {{ displayDate(currentJob.lastDateToApply) }}</span><span *ngIf="currentJob.totalPosts" class="detail-post-count post-count"><i class="bi bi-fire" aria-hidden="true"></i>{{ currentJob.totalPosts }} {{ currentJob.totalPosts === 1 ? 'job' : 'jobs' }}</span></div><h1>{{ currentJob.title }}</h1><div class="detail-tags"><span>{{ currentJob.jobType || 'Opportunity' }}</span><span *ngIf="currentJob.experience">{{ currentJob.experience }}</span></div></div>
-        <div class="detail-facts"><div><i class="bi bi-calendar3" aria-hidden="true"></i><span class="visually-hidden">Created date:</span><time [attr.datetime]="currentJob.createdDate || null">{{ displayDate(currentJob.createdDate) }}</time></div><div *ngIf="currentJob.createdBy"><i class="bi bi-person" aria-hidden="true"></i><span class="visually-hidden">Created by:</span><span>{{ currentJob.createdBy }}</span></div></div>
-        <div class="detail-heading-actions"><button class="icon-button" type="button" title="Share job" aria-label="Share job" (click)="shareJob()"><i class="bi bi-share" aria-hidden="true"></i> Share job</button><a class="detail-whatsapp-link" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Join job alerts</a></div>
+        <div class="detail-title-block"><div class="detail-company-line" *ngIf="currentJob.walkInDate || currentJob.lastDateToApply || currentJob.totalPosts"><span *ngIf="currentJob.walkInDate" class="detail-walkin-date">Walk-in date: {{ formatWalkInDate(currentJob.walkInDate, currentJob.walkInEndDate, displayDate) }}</span><span *ngIf="currentJob.lastDateToApply" class="detail-walkin-date">Apply by: {{ displayDate(currentJob.lastDateToApply) }}</span><span *ngIf="currentJob.totalPosts" class="detail-post-count post-count"><i class="bi bi-fire" aria-hidden="true"></i>{{ currentJob.totalPosts }} {{ currentJob.totalPosts === 1 ? 'job' : 'jobs' }}</span></div><h1>{{ currentJob.title }}</h1><div class="detail-tags"><span>{{ currentJob.jobType || 'Opportunity' }}</span><span *ngIf="currentJob.experience">{{ currentJob.experience }}</span></div></div>
+        <div class="detail-heading-actions"><button class="icon-button" type="button" title="Share job" aria-label="Share job" (click)="shareJob()"><i class="bi bi-share" aria-hidden="true"></i> Share job</button><a class="detail-whatsapp-link" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Job alerts</a></div>
       </header>
       <p *ngIf="shareMessage" role="status" aria-live="polite">{{ shareMessage }}</p>
 
       <section class="detail-section" *ngIf="descriptionText as description"><p class="rich-text job-description">{{ description }}</p></section>
       <section class="detail-section" *ngIf="detailRows.length"><table class="info-table job-glance-table" aria-label="Job information"><tbody><tr *ngFor="let row of detailRows"><th scope="row">{{ row[0] }}</th><td>{{ row[1] }}</td></tr></tbody></table></section>
-      <h2 class="notification-heading" *ngIf="readAlsoJob as latestJob"><a [routerLink]="jobLink(latestJob)"><span class="read-also-label">READ ALSO</span><span class="read-also-title">{{ latestJob.title }}</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></h2>
+      <h2 class="notification-heading" *ngIf="readAlsoJob as latestJob"><a [routerLink]="jobLink(latestJob)"><span class="read-also-title">{{ latestJob.title }}</span><i class="bi bi-arrow-up-right" aria-hidden="true"></i></a></h2>
       <section class="detail-section" *ngIf="hasFullJobInformation">
         <div class="detail-information-heading">
           <p class="eyebrow">MORE INFORMATION:</p>
@@ -32,10 +31,18 @@
           </tbody>
         </table>
       </section>
+      <section class="publication-card">
+        <table class="info-table publication-table" aria-label="Publication details">
+          <thead><tr><th colspan="2">PUBLICATION DETAILS</th></tr></thead>
+          <tbody>
+            <tr *ngIf="currentJob.createdBy"><th scope="row">Published by</th><td>{{ currentJob.createdBy }}</td></tr>
+            <tr><th scope="row">Created date</th><td><time [attr.datetime]="currentJob.createdDate || null">{{ displayDate(currentJob.createdDate) }}</time></td></tr>
+          </tbody>
+        </table>
+      </section>
       <section class="detail-section" *ngIf="currentJob.youtubeUrl">
         <h2>Job video</h2>
         <iframe *ngIf="videoUrl as video; else invalidVideo" class="job-video" [src]="video" [title]="'Video: ' + currentJob.title" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; web-share" allowfullscreen></iframe>
-        <p *ngIf="videoWatchUrl" class="video-help">Video not playing? <a [href]="videoWatchUrl" target="_blank" rel="noopener noreferrer">Watch on YouTube</a>. If you are using the VS Code preview, open this page in Chrome or Edge.</p>
         <ng-template #invalidVideo><p role="status">This job's video link is invalid. Please contact the publisher.</p></ng-template>
       </section>
       <section class="detail-section popular-companies" *ngIf="popularCompanies.length"><p class="eyebrow">EXPLORE EMPLOYERS</p><h2>Popular companies</h2><div class="company-chips"><button *ngFor="let company of popularCompanies" class="company-chip" type="button" (click)="filterByCompany(company)">{{ company }}</button></div></section>

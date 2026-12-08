@@ -6,9 +6,11 @@ import { get, onValue, ref } from 'firebase/database';
 import { combineLatest, Subscription } from 'rxjs';
 import { db } from '../../../config/firebase.config';
 import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
+import { CompanyImageComponent } from '../shared/company-image/company-image.component';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
 import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
+import { shareJobMessage } from '../../utils/job-share';
 import {
   CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, getJobLink, getJobTypeForLegacyCategory,
   JOB_FILTER_CATEGORIES, Job, JobFilterCategory, normalizeJobRecord
@@ -17,7 +19,7 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, PageLoaderComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, CompanyImageComponent, PageLoaderComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css', '../shared/job-sidebar.css', '../shared/post-count.css']
 })
@@ -35,6 +37,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly pageSize = 30;
   readonly jobLink = getJobLink;
   readonly formatWalkInDate = formatWalkInDate;
+  readonly shareMessages: Record<string, string> = {};
   private stopJobs: (() => void) | null = null;
   private stopTopJobs: (() => void) | null = null;
   private routeSubscription: Subscription | null = null;
@@ -165,6 +168,13 @@ export class HomeComponent implements OnInit, OnDestroy {
   setPage(page: number): void {
     this.page = Math.min(Math.max(1, page), this.pageCount);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  async shareJob(job: Job): Promise<void> {
+    this.shareMessages[job.id] = '';
+    const url = new URL(this.router.serializeUrl(this.router.createUrlTree(this.jobLink(job))), window.location.origin);
+    this.shareMessages[job.id] = await shareJobMessage(job, url.toString());
+    this.cdr.markForCheck();
   }
 
   postedDate(value?: string): string {

@@ -107,7 +107,7 @@ describe('Home category routes', () => {
       const section = harness.routeNativeElement?.querySelector('.job-listings-card');
       expect(section?.getAttribute('aria-labelledby')).toBe('job-listings-heading');
       expect(section?.querySelector(':scope > header h2')?.textContent?.trim()).toBe(heading);
-      expect(section?.querySelector(':scope > .job-listings-body .job-table')).not.toBeNull();
+      expect(section?.querySelector(':scope > .job-listings-body .job-card-list')).not.toBeNull();
     }
   });
 
@@ -120,13 +120,13 @@ describe('Home category routes', () => {
     harness.detectChanges();
     const footer = harness.routeNativeElement?.querySelector('.job-listings-card > footer');
     expect(footer?.querySelector('nav')?.textContent).toContain('Page 1 of 2');
-    expect(harness.routeNativeElement?.querySelectorAll('.job-table tbody tr')).toHaveLength(30);
+    expect(harness.routeNativeElement?.querySelectorAll('.job-card')).toHaveLength(30);
     const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
     try {
       (footer?.querySelectorAll('button')[1] as HTMLButtonElement).click();
       harness.detectChanges();
       expect(footer?.textContent).toContain('Page 2 of 2');
-      expect(harness.routeNativeElement?.querySelectorAll('.job-table tbody tr')).toHaveLength(1);
+      expect(harness.routeNativeElement?.querySelectorAll('.job-card')).toHaveLength(1);
     } finally {
       scroll.mockRestore();
     }
@@ -188,7 +188,7 @@ describe('Home category routes', () => {
     expect(youtube.querySelector('.bi-youtube')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('shows the linked title and posted date alongside job dates without a view action', async () => {
+  it('shows compact job cards with title, dates, view details, and share actions', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -197,34 +197,54 @@ describe('Home category routes', () => {
     harness.detectChanges();
 
     const element: HTMLElement = harness.routeNativeElement!;
-    expect([...element.querySelectorAll('.job-table thead th')].map((cell) => cell.textContent?.trim()))
-      .toEqual(['Job Title']);
-    expect(element.querySelector('.job-table thead')?.classList.contains('visually-hidden')).toBe(true);
+    expect(element.querySelector('.job-card-list')?.getAttribute('aria-label')).toBe('Job listings');
     expect(element.querySelector('.job-title-link')?.getAttribute('href'))
       .toBe('/job/current/analyst');
-    const row = element.querySelector('.job-table-identity')!;
-    expect(row.querySelector('.job-list-check')?.getAttribute('aria-hidden')).toBe('true');
-    expect(row.querySelector('.job-title-line .job-company-line')).not.toBeNull();
-    expect(row.querySelector('.job-company-line')?.textContent).toContain('Walk-in:');
+    const row = element.querySelector('.job-card')!;
+    expect(row.querySelector('.job-card-company-row .job-company-name')?.textContent?.trim()).toBe(currentJob.company);
     expect(row.querySelector('.job-post-count')?.textContent?.trim()).toBe('5 Posts');
-    expect(row.querySelector('.job-post-count')?.parentElement).toBe(row.querySelector('.job-posted-date')?.parentElement);
-    expect([...row.querySelectorAll('.job-company-line > span')].map((item) => item.textContent?.trim()))
-      .toEqual(['5 Posts', `Walk-in: ${component.postedDate('2026-12-10')}`, `Posted: ${component.postedDate(currentJob.createdDate)}`]);
+    expect([...row.querySelectorAll('.job-card-date')].map((item) => item.textContent?.trim()))
+      .toEqual([`Walk-in: ${component.postedDate('2026-12-10')}`, `Posted: ${component.postedDate(currentJob.createdDate)}`]);
     expect(row.querySelector('.job-posted-date')?.textContent?.trim())
-      .toBe(`Posted: ${component.postedDate(currentJob.createdDate)}`);
-    expect(row.querySelector('.job-posted-date')?.parentElement).toBe(row.querySelector('.job-company-date')?.parentElement);
-    expect(row.querySelector('.job-view-link')).toBeNull();
-    expect(element.querySelectorAll('.job-table tbody tr:first-child td')).toHaveLength(1);
-    expect(element.querySelector('.job-table tbody tr:first-child .tag-new')).toBeNull();
-    expect(element.querySelector('.job-table-identity')?.textContent).not.toContain(currentJob.company);
-    const secondJob = element.querySelectorAll('.job-table-identity')[1];
+      .toContain(`Posted: ${component.postedDate(currentJob.createdDate)}`);
+    expect(row.querySelector('.job-card-date .bi-calendar-event')?.getAttribute('aria-hidden')).toBe('true');
+    expect(row.querySelector('.job-posted-date .bi-clock')?.getAttribute('aria-hidden')).toBe('true');
+    expect(row.querySelector('.job-view-link')?.getAttribute('href')).toBe('/job/current/analyst');
+    expect(row.querySelector('.job-view-link')?.textContent).toContain('View details');
+    expect(row.querySelector('[aria-label="Share Analyst"]')).not.toBeNull();
+    expect(row.querySelector('.job-share-feedback')).toBeNull();
+    expect(row.querySelector('.job-company-name')?.textContent?.trim()).toBe(currentJob.company);
+    expect(row.textContent!.indexOf(currentJob.company)).toBeLessThan(row.textContent!.indexOf(currentJob.title));
+    expect(row.querySelector('.job-card-company-row .job-post-count')?.textContent?.trim()).toBe('5 Posts');
+    const secondJob = element.querySelectorAll('.job-card')[1];
+    expect(secondJob?.querySelector('.job-company-name')?.textContent?.trim()).toBe(careerJob.company);
     expect(secondJob?.textContent).not.toContain(careerJob.jobType);
     expect(secondJob?.textContent).not.toContain(careerJob.experience);
-    expect(element.querySelector('.job-row-actions')).toBeNull();
-    expect(element.querySelector('[aria-label="Share job"]')).toBeNull();
   });
 
-  it('does not show company images or job icons in the job table', async () => {
+  it('shares each job using its canonical details link', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [currentJob];
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { share });
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    try {
+      harness.routeNativeElement!.querySelector<HTMLButtonElement>('.job-share-button')!.click();
+      await vi.waitFor(() => expect(share).toHaveBeenCalled());
+      expect(share).toHaveBeenCalledWith({
+        title: currentJob.title,
+        text: expect.stringContaining(`Link: ${new URL('/job/current/analyst', window.location.origin).toString()}`)
+      });
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('binds company images and job icons in job cards', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -235,8 +255,11 @@ describe('Home category routes', () => {
     ];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
-    expect(harness.routeNativeElement!.querySelector('.job-table-identity app-company-image')).toBeNull();
-    expect(harness.routeNativeElement!.querySelector('.job-table-identity .company-badge')).toBeNull();
+    const cards = harness.routeNativeElement!.querySelectorAll('.job-card');
+    expect(cards[0].querySelector('app-company-image img')?.getAttribute('src'))
+      .toBe('https://example.test/logo.png');
+    expect(cards[1].querySelector('app-company-image i')?.classList.contains('bi-laptop')).toBe(true);
+    expect(cards[2].querySelector('app-company-image i')?.classList.contains('bi-globe')).toBe(true);
   });
 
   it('shows only Recent Walk-ins in the walk-in sidebar', async () => {
@@ -314,7 +337,7 @@ describe('Home category routes', () => {
     component.jobs = [{ ...walkInJob, walkInDate: '2026-06-12', walkInEndDate: '2026-06-13' }];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('.job-company-date')?.textContent).toContain('12 to 13/06/2026');
+    expect(harness.routeNativeElement?.querySelector('.job-card-date')?.textContent).toContain('12 to 13/06/2026');
   });
 
   it('shows the title and available post count in each Top 6 card', async () => {
@@ -349,7 +372,7 @@ describe('Home category routes', () => {
     ];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
-    const rows = harness.routeNativeElement!.querySelectorAll('.job-table tbody tr');
+    const rows = harness.routeNativeElement!.querySelectorAll('.job-card');
     expect(rows[0].querySelector('.post-count')?.textContent?.trim()).toBe('1 Post');
     expect(rows[0].querySelector('.post-count .bi-fire')).toBeNull();
     expect(rows[1].querySelector('.post-count')?.textContent?.trim()).toBe('200 Posts');

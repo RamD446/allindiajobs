@@ -31,17 +31,35 @@
           <div class="job-listings-body">
           <div *ngIf="!filteredJobs.length" class="state-panel"><strong>No matching jobs yet.</strong><span>Try another category or search term.</span></div>
 
-          <div class="job-table-scroll" *ngIf="!loading && !error">
-            <table class="job-table" aria-label="Job listings">
-              <thead class="visually-hidden"><tr><th scope="col">Job Title</th></tr></thead>
-              <tbody>
-                <tr *ngFor="let job of visibleJobs">
-                  <td><div class="job-table-identity">
-                    <div class="job-title-line"><i class="bi bi-patch-check-fill job-list-check" aria-hidden="true"></i><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a><span class="job-company-line">{{ ' ' }}<span *ngIf="job.totalPosts" class="job-company-date job-post-count post-count" [attr.title]="'Total Posts: ' + job.totalPosts">{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span>{{ ' ' }}<span *ngIf="job.walkInDate" class="job-company-date">Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span>{{ ' ' }}<span *ngIf="job.lastDateToApply" class="job-company-date">Apply by: {{ postedDate(job.lastDateToApply) }}</span>{{ ' ' }}<span class="job-company-date job-posted-date">Posted: <time [attr.datetime]="job.createdDate || null">{{ postedDate(job.createdDate) }}</time></span></span></div>
-                  </div></td>
-                </tr>
-              </tbody>
-            </table>
+          <div class="job-card-list" *ngIf="!loading && !error" role="list" aria-label="Job listings">
+            <article class="job-card" role="listitem" *ngFor="let job of visibleJobs">
+              <div class="job-card-copy">
+                <div class="job-card-identity">
+                  <span class="job-card-icon" aria-hidden="true">
+                    <app-company-image [image]="job.companyImage" [company]="job.company" [icon]="job.jobIcon"></app-company-image>
+                  </span>
+                  <div class="job-card-heading">
+                    <div class="job-card-company-row">
+                      <p *ngIf="job.company" class="job-company-name">{{ job.company }}</p>
+                      <span *ngIf="job.totalPosts" class="job-post-count post-count">{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span>
+                    </div>
+                    <h3 class="job-card-title"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></h3>
+                    <div class="job-card-meta">
+                      <span *ngIf="job.walkInDate" class="job-card-date"><i class="bi bi-calendar-event" aria-hidden="true"></i>Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span>
+                      <span *ngIf="job.lastDateToApply" class="job-card-date"><i class="bi bi-calendar-check" aria-hidden="true"></i>Apply by: {{ postedDate(job.lastDateToApply) }}</span>
+                      <span class="job-card-date job-posted-date"><i class="bi bi-clock" aria-hidden="true"></i>Posted: <time [attr.datetime]="job.createdDate || null">{{ postedDate(job.createdDate) }}</time></span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="job-card-actions">
+                <a class="job-view-link" [routerLink]="jobLink(job)">View details <i class="bi bi-arrow-right" aria-hidden="true"></i></a>
+                <button class="job-share-button" type="button" [attr.aria-label]="'Share ' + (job.title || 'job')" (click)="shareJob(job)">
+                  <i class="bi bi-share" aria-hidden="true"></i><span>Share</span>
+                </button>
+              </div>
+              <p *ngIf="shareMessages[job.id]" class="job-share-feedback" role="status" aria-live="polite">{{ shareMessages[job.id] }}</p>
+            </article>
           </div>
           </div>
           <footer class="job-listings-footer" *ngIf="pageCount > 1"><nav class="pagination" aria-label="Job pages">

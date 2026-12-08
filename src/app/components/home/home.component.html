@@ -10,22 +10,22 @@
   <section *ngIf="!loading && !error" class="portal-content" aria-label="Browse jobs">
     <div class="browse-layout">
       <section class="jobs-column">
-        <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-label="Selected jobs">
-          <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)"><strong>{{ job.title || 'Untitled opportunity' }}</strong></a></div>
-        </section>
-
-        <a class="whatsapp-follow-card" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noreferrer">
-          <span class="whatsapp-follow-icon"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
-          <span class="whatsapp-follow-copy"><strong>New job openings</strong><small>Never miss job alerts</small></span>
-          <span class="whatsapp-follow-action"><i class="bi bi-whatsapp" aria-hidden="true"></i>Follow latest jobs</span>
-        </a>
-
         <form class="search-bar home-search-bar" (ngSubmit)="applySearch()">
           <i class="bi bi-search" aria-hidden="true"></i>
           <label class="visually-hidden" for="job-search">Search jobs and companies</label>
           <input id="job-search" type="search" name="q" [(ngModel)]="query" placeholder="Search jobs, companies, or keywords">
           <button type="submit" aria-label="Search jobs"><i class="bi bi-search" aria-hidden="true"></i></button>
         </form>
+
+        <a class="whatsapp-follow-card" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noreferrer">
+          <span class="whatsapp-follow-icon"><i class="bi bi-whatsapp" aria-hidden="true"></i></span>
+          <span class="whatsapp-follow-copy"><strong>Join jobs group</strong><small>Never miss job alerts</small></span>
+          <span class="whatsapp-follow-action"><i class="bi bi-whatsapp" aria-hidden="true"></i>Follow latest jobs</span>
+        </a>
+
+        <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-label="Selected jobs">
+          <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)"><strong>{{ job.title || 'Untitled opportunity' }}</strong><span *ngIf="job.totalPosts" class="job-post-count post-count"><i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'post' : 'posts' }}</span></a></div>
+        </section>
 
         <section class="job-listings-card" aria-labelledby="job-listings-heading">
           <header class="job-listings-header"><h2 id="job-listings-heading">{{ listingHeading }}</h2></header>
@@ -34,14 +34,15 @@
 
           <div class="job-table-scroll" *ngIf="!loading && !error">
             <table class="job-table" aria-label="Job listings">
-              <colgroup><col class="job-title-column"></colgroup>
-              <thead><tr><th class="visually-hidden" scope="col">Job title</th></tr></thead>
+              <colgroup><col><col class="job-action-column"></colgroup>
+              <thead class="visually-hidden"><tr><th scope="col">Job Title</th><th scope="col">Action</th></tr></thead>
               <tbody>
-                <tr *ngFor="let job of visibleJobs; let first = first">
+                <tr *ngFor="let job of visibleJobs">
                   <td><div class="job-table-identity">
                     <span class="company-badge" aria-hidden="true"><app-company-image [image]="job.companyImage" [company]="job.company" [icon]="job.jobIcon"></app-company-image></span>
-                    <div class="job-identity-copy"><div class="job-company-line" *ngIf="job.walkInDate || job.lastDateToApply || job.totalPosts || (first && page === 1)"><span *ngIf="job.walkInDate" class="job-company-date">Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span><span *ngIf="job.lastDateToApply" class="job-company-date">Apply by: {{ postedDate(job.lastDateToApply) }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count" [attr.title]="'Total posts: ' + job.totalPosts"><i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'job' : 'jobs' }}</span><span *ngIf="first && page === 1" class="tag tag-new">New</span></div><div class="job-title-line"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></div><div class="job-listing-meta"><span>{{ job.jobType || 'Opportunity' }}</span><span *ngIf="job.experience">{{ job.experience }}</span><span>Posted: {{ postedDate(job.createdDate) }}</span></div></div>
+                    <div class="job-identity-copy"><div class="job-company-line" *ngIf="job.walkInDate || job.lastDateToApply || job.totalPosts"><span *ngIf="job.walkInDate" class="job-company-date">Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span><span *ngIf="job.lastDateToApply" class="job-company-date">Apply by: {{ postedDate(job.lastDateToApply) }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count" [attr.title]="'Total posts: ' + job.totalPosts"><i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'job' : 'jobs' }}</span></div><div class="job-title-line"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></div><div class="job-posted-date">Posted: <time [attr.datetime]="job.createdDate || null">{{ postedDate(job.createdDate) }}</time></div></div>
                   </div></td>
+                  <td><a class="job-view-link" [routerLink]="jobLink(job)" [attr.aria-label]="'View ' + (job.title || 'Untitled opportunity')">View</a></td>
                 </tr>
               </tbody>
             </table>

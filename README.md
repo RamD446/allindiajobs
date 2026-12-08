@@ -20,11 +20,12 @@ sharing metadata, canonical URL, and website structured data use
 Job type filters use `/jobcategories/<category>` URLs. The six job types are
 Current Openings, Upcoming Jobs, Career, Syllabus, Results, and Recent Walk-ins.
 Searches use the `q` query parameter and can be combined with a category. The
-main job card labels the current category or search results and shows pagination
+main job card labels the current category or search results and shows job
+titles with posted dates and View actions in a table. It shows pagination
 in its footer when more than one page is available. The
 Top 6 jobs appear only on the unfiltered home page. Older government, private,
 and walk-in category links remain supported and map to the new job types.
-Each Top 6 card shows only the job title.
+Each Top 6 card shows the job title and post count when provided.
 All displayed post counts use a red animated fire icon; animation is disabled
 when the visitor prefers reduced motion.
 The sidebar lists up to 10 active jobs with an application deadline or walk-in

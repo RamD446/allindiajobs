@@ -150,21 +150,44 @@ describe('Home category routes', () => {
     }
   });
 
-  it('keeps job titles clickable without share or view action buttons', async () => {
+  it('places search and WhatsApp above Top 6 and the job listings', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
-    component.jobs = [currentJob];
+    component.topJobs = [currentJob];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    const column = harness.routeNativeElement!.querySelector('.jobs-column')!;
+    expect([...column.children].map((element) => element.classList[0]))
+      .toEqual(['search-bar', 'whatsapp-follow-card', 'top-jobs-section', 'job-listings-card']);
+  });
+
+  it('shows the title and a view action in the job table', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [currentJob, careerJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
 
     const element: HTMLElement = harness.routeNativeElement!;
+    expect([...element.querySelectorAll('.job-table thead th')].map((cell) => cell.textContent?.trim()))
+      .toEqual(['Job Title', 'Action']);
+    expect(element.querySelector('.job-table thead')?.classList.contains('visually-hidden')).toBe(true);
     expect(element.querySelector('.job-title-link')?.getAttribute('href'))
       .toBe('/job/current/analyst');
+    expect(element.querySelector('.job-title-line')?.nextElementSibling?.textContent?.trim())
+      .toBe(`Posted: ${component.postedDate(currentJob.createdDate)}`);
+    expect(element.querySelector('.job-view-link')?.getAttribute('href')).toBe('/job/current/analyst');
+    expect(element.querySelector('.job-view-link')?.getAttribute('aria-label')).toBe('View Analyst');
+    expect(element.querySelector('.job-table tbody tr:first-child .tag-new')).toBeNull();
     expect(element.querySelector('.job-table-identity')?.textContent).not.toContain(currentJob.company);
+    const secondJob = element.querySelectorAll('.job-table-identity')[1];
+    expect(secondJob?.textContent).not.toContain(careerJob.jobType);
+    expect(secondJob?.textContent).not.toContain(careerJob.experience);
     expect(element.querySelector('.job-row-actions')).toBeNull();
     expect(element.querySelector('[aria-label="Share job"]')).toBeNull();
-    expect(element.querySelector('[aria-label="View job details"]')).toBeNull();
   });
 
   it('binds company images and falls back to selected icons or a globe', async () => {
@@ -262,7 +285,7 @@ describe('Home category routes', () => {
     expect(harness.routeNativeElement?.querySelector('.job-company-date')?.textContent).toContain('12 to 13/06/2026');
   });
 
-  it('shows only the title in each Top 6 card', async () => {
+  it('shows the title and available post count in each Top 6 card', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -275,10 +298,12 @@ describe('Home category routes', () => {
     const cards = [...harness.routeNativeElement!.querySelectorAll<HTMLAnchorElement>('.top-job-link')];
     expect(cards).toHaveLength(6);
     cards.forEach((card, index) => {
-      expect(card.textContent?.trim()).toBe(`Featured job ${index + 1}`);
-      expect(card.querySelector('.bi-fire')).toBeNull();
+      expect(card.querySelector('strong')?.textContent?.trim()).toBe(`Featured job ${index + 1}`);
       expect(card.getAttribute('href')).toBe(`/job/featured-${index + 1}/featured-job-${index + 1}`);
     });
+    expect(cards.map((card) => card.querySelector('.job-post-count')?.textContent?.trim()))
+      .toEqual(['200 posts', '1 post', undefined, undefined, '50 posts', '1000 posts']);
+    expect(cards[0].querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('shows the fire icon for all listing post counts regardless of type or count', async () => {

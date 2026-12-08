@@ -1,10 +1,21 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { ChangeDetectorRef } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { HeaderComponent } from './components/header/header.component';
+import { LayoutComponent } from './components/layout/layout.component';
+import { PageLoaderComponent } from './components/shared/page-loader/page-loader.component';
 import { App } from './app';
 import { routes } from './app.routes';
+
+@Component({
+  standalone: true,
+  imports: [LayoutComponent, PageLoaderComponent],
+  template: '<app-layout>@if (loading) { <app-page-loader></app-page-loader> }</app-layout>'
+})
+class LoadingLayoutTestComponent {
+  loading = true;
+}
 
 describe('App', () => {
   beforeEach(async () => {
@@ -27,6 +38,18 @@ describe('App', () => {
     expect(compiled.querySelector('app-layout')).toBeTruthy();
     expect(compiled.querySelector('.whatsapp-float-button')).toBeNull();
     expect(compiled.querySelector('[aria-label="Scroll to top"]')).toBeNull();
+  });
+
+  it('hides the footer while a page loader is present and restores it afterwards', () => {
+    const fixture = TestBed.createComponent(LoadingLayoutTestComponent);
+    fixture.detectChanges();
+    const footer = fixture.nativeElement.querySelector('app-footer') as HTMLElement;
+    expect(getComputedStyle(footer).display).toBe('none');
+
+    fixture.componentInstance.loading = false;
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(getComputedStyle(footer).display).not.toBe('none');
   });
 
   it('includes every expanded menu link in the footer Quick links', async () => {

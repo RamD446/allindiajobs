@@ -59,27 +59,25 @@ describe('Job detail video', () => {
     component.loading = false;
     component.job = {
       id: 'job', title: 'Analyst', company: 'Bank', description: '', createdDate: '2026-12-06',
-      createdBy: 'FreeJobUpdates - Team', walkInDate: '2026-12-10', totalPosts: 5,
+      createdBy: 'FreeJobUpdates - Team', walkInDate: '2026-12-10', totalPosts: 5, lastDateToApply: '2026-12-20',
       jobType: 'Recent Walk-ins', experience: 'Fresher',
       otherLink: 'https://example.test/apply'
     };
     fixture.detectChanges();
     const heading: HTMLElement = fixture.nativeElement.querySelector('.detail-heading');
     const cards = heading.nextElementSibling as HTMLElement;
-    const dateCard = cards.querySelector('.detail-date-card') as HTMLElement;
     const facts = fixture.nativeElement.querySelector('.publication-card') as HTMLElement;
     expect(heading.textContent).not.toContain('Bank');
     expect(heading.textContent).not.toContain('Recent Walk-ins');
     expect(heading.textContent).not.toContain('Fresher');
     expect(cards.classList.contains('detail-cards')).toBe(true);
-    expect(dateCard.textContent).toContain('Walk-in date:');
-    expect(dateCard.textContent).not.toContain('Total Posts:');
-    expect(dateCard.textContent).toContain('5 Posts');
-    expect(dateCard.querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
+    expect(cards.querySelector('.detail-date-card')).toBeNull();
+    expect(cards.textContent).not.toContain('Walk-in date:');
+    expect(cards.textContent).not.toContain('5 Posts');
     const actions = cards.querySelector('.detail-actions-card') as HTMLElement;
-    expect(dateCard.nextElementSibling).toBe(actions);
     expect(actions.querySelector('button[aria-label="Share job"]')).not.toBeNull();
     expect(actions.querySelector('.detail-whatsapp-link')?.textContent).toContain('Job alerts');
+    expect(actions.textContent).not.toContain('Apply by:');
     expect(heading.textContent).not.toContain('FreeJobUpdates - Team');
     expect(facts.previousElementSibling?.classList.contains('important-links-section')).toBe(true);
     expect([...facts.querySelectorAll('tbody th')].map((cell) => cell.textContent?.trim()))
@@ -129,21 +127,6 @@ describe('Job detail video', () => {
     fixture.detectChanges();
     expect(sidebar.querySelector('#walk-ins')).toBeNull();
     expect(expiring?.nextElementSibling?.classList.contains('related-sidebar')).toBe(true);
-  });
-
-  it('shows a walk-in date range and retains single-date display', () => {
-    const fixture = TestBed.createComponent(JobFullInformation);
-    fixture.componentInstance.loading = false;
-    fixture.componentInstance.job = {
-      id: 'walk-in', title: 'Role', company: 'Bank', description: '', createdDate: '',
-      walkInDate: '2026-06-12', walkInEndDate: '2026-07-13'
-    };
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.detail-walkin-date')?.textContent).toContain('12/06/2026 to 13/07/2026');
-    fixture.componentInstance.job.walkInEndDate = '';
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(fixture.nativeElement.querySelector('.detail-walkin-date')?.textContent).toContain('12 June 2026');
   });
 
   it('shows the job title without a company image or job icon in the header', () => {

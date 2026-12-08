@@ -9,15 +9,14 @@ import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
-import { formatWalkInDate } from '../../utils/walk-in-date';
-import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
+import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, RouterModule, PageLoaderComponent],
+  imports: [CommonModule, RouterModule, PageLoaderComponent, JobSidebarComponent],
   templateUrl: './job-full-information.html',
-  styleUrls: ['./job-full-information.css', '../shared/job-sidebar.css', '../shared/post-count.css']
+  styleUrls: ['./job-full-information.css']
 })
 export class JobFullInformation implements OnInit, OnDestroy {
   job: Job | null = null;
@@ -27,7 +26,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
   loading = true;
   shareMessage = '';
   readonly jobLink = getJobLink;
-  readonly formatWalkInDate = formatWalkInDate;
   private routeSubscription: Subscription | null = null;
   private stopJob: (() => void) | null = null;
   private stopRecentJobs: (() => void) | null = null;
@@ -132,18 +130,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
 
   get displayedFullJobInformation(): string {
     return this.job?.fullJobInformation || '';
-  }
-
-  get recentOpenings(): Job[] {
-    return this.recentJobs.slice(0, 10);
-  }
-
-  get recentWalkIns(): Job[] {
-    return getRecentWalkIns(this.sidebarJobs);
-  }
-
-  get expiringJobs(): Array<{ job: Job; closingOn: string }> {
-    return getExpiringJobs(this.sidebarJobs);
   }
 
   get readAlsoJob(): Job | undefined {

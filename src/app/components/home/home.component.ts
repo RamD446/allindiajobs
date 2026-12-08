@@ -8,8 +8,8 @@ import { db } from '../../../config/firebase.config';
 import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 import { CompanyImageComponent } from '../shared/company-image/company-image.component';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
+import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
-import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
 import { shareJobMessage } from '../../utils/job-share';
 import {
   CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, getJobLink, getJobTypeForLegacyCategory,
@@ -19,9 +19,9 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, CompanyImageComponent, PageLoaderComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, CompanyImageComponent, PageLoaderComponent, JobSidebarComponent],
   templateUrl: './home.component.html',
-  styleUrls: ['./home.component.css', '../shared/job-sidebar.css', '../shared/post-count.css']
+  styleUrls: ['./home.component.css', '../shared/post-count.css']
 })
 export class HomeComponent implements OnInit, OnDestroy {
   jobs: Job[] = [];
@@ -129,18 +129,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     return this.filter;
   }
 
-  get recentCurrentOpenings(): Job[] {
-    return this.jobs.filter((job) => job.jobType === 'Current Openings').slice(0, 10);
-  }
-
-  get recentWalkIns(): Job[] {
-    return getRecentWalkIns(this.jobs);
-  }
-
-  get expiringJobs(): Array<{ job: Job; closingOn: string }> {
-    return getExpiringJobs(this.jobs);
-  }
-
   applySearch(): void {
     this.appliedQuery = this.query.trim();
     this.page = 1;
@@ -158,11 +146,6 @@ export class HomeComponent implements OnInit, OnDestroy {
     void this.router.navigate(commands, {
       queryParams: { q: this.appliedQuery || null }
     });
-  }
-
-  filterSidebar(filter: string): void {
-    this.selectFilter(filter);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
   setPage(page: number): void {

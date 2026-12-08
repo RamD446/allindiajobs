@@ -5,8 +5,8 @@
 .jobs-column { min-width: 0; }
 
 .top-jobs-section { margin: 0 0 8px; }
-.top-jobs-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.top-job-link { border: 1px solid transparent; border-radius: 0; display: block; min-width: 0; padding: 8px 10px; text-decoration: none; }
+.top-jobs-grid { column-count: 3; column-gap: 6px; }
+.top-job-link { border: 1px solid transparent; border-radius: 0; break-inside: avoid; display: block; margin-bottom: 6px; min-width: 0; padding: 8px 10px; text-decoration: none; }
 .top-job-tone-0 { background: #93c5fd; border-color: #78adeb; }
 .top-job-tone-1 { background: #86efac; border-color: #5fd78a; }
 .top-job-tone-2 { background: #fdba74; border-color: #ed9e4d; }
@@ -17,7 +17,8 @@
 .top-job-link .job-post-count { color: #8d1c17; display: inline-block; font-size: 12px; margin-left: 6px; white-space: nowrap; }
 .top-job-link:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 
-.home-social-links { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-bottom: 8px; }
+.home-actions { align-items: center; display: flex; gap: 8px; margin: 0 auto 8px; max-width: 700px; }
+.home-social-links { display: flex; flex: 0 0 auto; gap: 8px; }
 .home-social-links a { align-items: center; border: 2px solid #fff; border-radius: 6px; box-shadow: 0 4px 14px rgba(0, 0, 0, .24); color: #fff; display: flex; font-size: 12px; font-weight: 700; gap: 8px; justify-content: center; min-height: 48px; padding: 0 14px; text-decoration: none; }
 .home-social-links i { font-size: 22px; }
 .whatsapp-follow-card { background: #19864a; }
@@ -25,7 +26,7 @@
 .youtube-videos-link { background: #bd1818; }
 .youtube-videos-link:hover { background: #981313; color: #fff; }
 .search-bar { align-items: center; background: #fff; border: 1px solid #dce5f4; border-radius: 0; box-shadow: 0 6px 20px rgba(34, 55, 102, .05); display: flex; gap: 10px; min-height: 50px; padding: 5px; }
-.home-search-bar { border-color: #4058b8; gap: 6px; margin: 0 auto 8px; max-width: 300px; min-height: 40px; padding: 3px; width: 100%; }
+.home-search-bar { border-color: #4058b8; flex: 1 1 0; gap: 6px; margin: 0; min-height: 48px; min-width: 0; padding: 3px; }
 .search-bar > i { color: #6075c8; margin-left: 9px; }
 .search-bar input { background: transparent; border: 0; color: #233357; flex: 1; font: inherit; font-size: 14px; min-width: 0; outline: 0; }
 .search-bar:focus-within { border-color: #6075c8; box-shadow: 0 0 0 3px #dce5ff; }
@@ -79,19 +80,32 @@
 .browse-sidebar .side-link { background: #eef2ff; border: 1px solid #dce4fb; border-radius: 9px; color: #304b9e; font: inherit; font-size: 13px; font-weight: 700; min-height: 40px; padding: 8px 14px; }
 .home-page :is(a, button):focus-visible { outline: 3px solid #7054d6; outline-offset: 3px; }
 
-@media (max-width: 900px) { .browse-layout { grid-template-columns: minmax(0, 1fr) 260px; } }
+@media (max-width: 900px) {
+  .browse-layout { grid-template-columns: minmax(0, 1fr) 260px; }
+  .home-social-links a { flex: 0 0 48px; padding: 0; }
+  .home-social-links span { display: none; }
+}
 @media (min-width: 701px) {
-  .home-search-bar { max-width: 600px; }
-  .home-search-bar { min-height: 48px; }
+  .home-search-bar { min-height: 56px; padding: 5px; }
+  .home-search-bar input { font-size: 15px; }
+  .home-search-bar button { height: 44px; width: 52px; }
+  .home-social-links a { font-size: 15px; min-height: 56px; }
+  .home-social-links i { font-size: 25px; }
 }
 @media (max-width: 700px) {
   .portal-content { padding: 28px 10px 0; }
   .browse-layout { grid-template-columns: minmax(0, 1fr); }
   .browse-sidebar { margin-top: 4px; }
-  .top-jobs-grid { gap: 5px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .top-job-link { padding: 5px 6px; }
-  .top-job-link strong { font-size: 12px; line-height: 1.25; }
-  .top-job-link .job-post-count { font-size: 11px; margin-left: 4px; }
+  .home-actions { flex-wrap: wrap; }
+  .home-search-bar { flex-basis: 100%; }
+  .home-social-links { justify-content: center; width: 100%; }
+  .home-social-links a { flex: 1 1 0; font-size: 11px; gap: 4px; min-height: 56px; min-width: 0; padding: 0 4px; }
+  .home-social-links i { font-size: 30px; }
+  .home-social-links span { display: inline; overflow-wrap: anywhere; }
+  .top-jobs-grid { display: grid; gap: 5px; grid-auto-rows: 1fr; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .top-job-link { font-size: 12px; line-height: 1.25; margin-bottom: 0; padding: 5px 6px; }
+  .top-job-link strong { font-size: 12px; line-height: inherit; }
+  .top-job-link .job-post-count { font-size: 11px; line-height: inherit; margin-left: 4px; }
   .job-listings-body { padding: 0 8px; }
   .job-action-column { width: 54px; }
   .job-table td { padding: 5px 2px; }

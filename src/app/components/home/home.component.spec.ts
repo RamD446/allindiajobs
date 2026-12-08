@@ -174,7 +174,9 @@ describe('Home category routes', () => {
 
     const column = harness.routeNativeElement!.querySelector('.jobs-column')!;
     expect([...column.children].map((element) => element.classList[0]))
-      .toEqual(['search-bar', 'home-social-links', 'top-jobs-section', 'job-listings-card']);
+      .toEqual(['home-actions', 'top-jobs-section', 'job-listings-card']);
+    expect([...column.querySelector('.home-actions')!.children].map((element) => element.classList[0]))
+      .toEqual(['search-bar', 'home-social-links']);
     const whatsapp = column.querySelector<HTMLAnchorElement>('.whatsapp-follow-card')!;
     expect(whatsapp.textContent?.trim()).toBe('Join job group');
     expect(whatsapp.getAttribute('href')).toBe('https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p');

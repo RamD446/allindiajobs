@@ -26,6 +26,7 @@ in its footer when more than one page is available. The
 Top 6 jobs appear only on the unfiltered home page. Older government, private,
 and walk-in category links remain supported and map to the new job types.
 Each Top 6 card shows the job title and post count when provided.
+Cards use a staggered layout on larger screens and equal-height rows on mobile.
 All displayed post counts use a red animated fire icon; animation is disabled
 when the visitor prefers reduced motion.
 The sidebar lists up to 10 active jobs with an application deadline or walk-in

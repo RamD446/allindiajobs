@@ -50,17 +50,17 @@
         <p *ngIf="!expiringJobs.length" class="sidebar-empty">No jobs expiring in the next seven days.</p>
       </div>
     </section>
+    <section class="related-sidebar">
+      <h2>Recent openings</h2>
+      <div class="related-sidebar-body"><article class="related-job" *ngFor="let item of recentOpenings"><a class="related-job-link" [routerLink]="jobLink(item)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="related-job-copy"><strong>{{ item.title }}</strong><small>{{ item.company }} · {{ displayDate(item.createdDate) }}</small></span></a></article></div>
+      <footer class="related-sidebar-footer"><a class="all-jobs-link" routerLink="/">More jobs <span>→</span></a></footer>
+    </section>
     <section *ngIf="recentWalkIns.length" class="side-section" id="walk-ins">
       <h2>Recent walk-ins</h2>
       <div class="side-section-body">
         <a class="sidebar-job" *ngFor="let item of recentWalkIns" [routerLink]="jobLink(item)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ item.title }}</strong><small>{{ item.company }} · Posted: {{ displayDate(item.createdDate) }}</small></span></a>
       </div>
       <footer class="side-section-footer"><a class="side-link" routerLink="/jobcategories/recent-walk-ins" aria-label="More walk-in jobs">More jobs →</a></footer>
-    </section>
-    <section class="related-sidebar">
-      <h2>Recent openings</h2>
-      <div class="related-sidebar-body"><article class="related-job" *ngFor="let item of recentOpenings"><a class="related-job-link" [routerLink]="jobLink(item)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="related-job-copy"><strong>{{ item.title }}</strong><small>{{ item.company }} · {{ displayDate(item.createdDate) }}</small></span></a></article></div>
-      <footer class="related-sidebar-footer"><a class="all-jobs-link" routerLink="/">More jobs <span>→</span></a></footer>
     </section>
     </aside>
   </div>

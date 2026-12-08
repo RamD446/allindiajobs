@@ -79,8 +79,8 @@ describe('Job detail video', () => {
     const walkIns = sidebar.querySelector('#walk-ins');
     const expiring = sidebar.querySelector('#expiring-jobs');
     expect(sidebar.firstElementChild).toBe(expiring);
-    expect(walkIns?.previousElementSibling).toBe(expiring);
-    expect(walkIns?.nextElementSibling?.classList.contains('related-sidebar')).toBe(true);
+    expect(expiring?.nextElementSibling?.classList.contains('related-sidebar')).toBe(true);
+    expect(walkIns?.previousElementSibling?.classList.contains('related-sidebar')).toBe(true);
     expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
     expect(walkIns?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/walk-in/walk-in');
     expect(walkIns?.querySelector('footer a')?.getAttribute('href')).toBe('/jobcategories/recent-walk-ins');

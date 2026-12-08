@@ -57,6 +57,13 @@
       </section>
 
       <aside class="browse-sidebar">
+        <section class="side-section" id="expiring-jobs">
+          <h2>Expiring soon</h2>
+          <div class="side-section-body">
+            <a class="sidebar-job" *ngFor="let item of expiringJobs" [routerLink]="jobLink(item.job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ item.job.title }}</strong><small>{{ item.job.company }} · <span class="closing-date">Closes: {{ (item.closingOn + 'T00:00:00') | date:'dd MMM yyyy' }}</span></small></span></a>
+            <p *ngIf="!expiringJobs.length" class="sidebar-empty">No jobs expiring in the next seven days.</p>
+          </div>
+        </section>
         <section class="side-section" id="current-openings">
           <h2>Recent current openings</h2>
           <div class="side-section-body">
@@ -71,13 +78,6 @@
             <a class="sidebar-job" *ngFor="let job of recentWalkIns" [routerLink]="jobLink(job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ job.title }}</strong><small>{{ job.company }} · Posted: {{ postedDate(job.createdDate) }}</small></span></a>
           </div>
           <footer class="side-section-footer"><button class="side-link" type="button" aria-label="More walk-in jobs" (click)="filterSidebar('Recent Walk-ins')">More jobs →</button></footer>
-        </section>
-        <section class="side-section" id="expiring-jobs">
-          <h2>Expiring soon</h2>
-          <div class="side-section-body">
-            <a class="sidebar-job" *ngFor="let item of expiringJobs" [routerLink]="jobLink(item.job)"><i class="bi bi-chevron-right" aria-hidden="true"></i><span class="sidebar-job-copy"><strong>{{ item.job.title }}</strong><small>{{ item.job.company }} · <span class="closing-date">Closes: {{ (item.closingOn + 'T00:00:00') | date:'dd MMM yyyy' }}</span></small></span></a>
-            <p *ngIf="!expiringJobs.length" class="sidebar-empty">No jobs expiring in the next seven days.</p>
-          </div>
         </section>
       </aside>
     </div>

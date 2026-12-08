@@ -209,7 +209,7 @@ describe('Home category routes', () => {
     }
   });
 
-  it('lists up to 10 active jobs closing within seven days after walk-ins', async () => {
+  it('lists up to 10 active jobs closing within seven days at the top of the sidebar', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     await harness.fixture.whenStable();
@@ -237,7 +237,7 @@ describe('Home category routes', () => {
     expect(component.expiringJobs.map(({ job }) => job.id))
       .toEqual(Array.from({ length: 10 }, (_, index) => `closing-${index + 1}`));
     const card = harness.routeNativeElement?.querySelector('#expiring-jobs');
-    expect(card?.previousElementSibling?.id).toBe('walk-ins');
+    expect(card?.parentElement?.firstElementChild).toBe(card);
     expect(card?.querySelectorAll('.sidebar-job')).toHaveLength(10);
     expect(card?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/closing-1/closing-1');
     expect(card?.querySelector('.sidebar-job .closing-date')?.textContent).toContain('Closes:');

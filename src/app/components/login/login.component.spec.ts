@@ -142,7 +142,7 @@ describe('LoginComponent job editor', () => {
     expect(text).toContain('Job information rows: Location: Hyderabad');
     expect(text).toContain('Full notification (HTML): <p>Complete <strong>notification</strong></p>');
     expect(text).toContain('Official URL: https://example.test');
-    expect(text).toContain('Total posts: 5');
+    expect(text).toContain('Total Posts: 5');
     expect(text).toContain('Job icon: bi-bank');
     expect(fixture.nativeElement.textContent).toContain('Job details copied to the clipboard.');
   });

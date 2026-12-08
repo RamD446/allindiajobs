@@ -73,8 +73,8 @@ describe('Job detail video', () => {
     expect(heading.textContent).not.toContain('Fresher');
     expect(cards.classList.contains('detail-cards')).toBe(true);
     expect(dateCard.textContent).toContain('Walk-in date:');
-    expect(dateCard.textContent).not.toContain('Total posts:');
-    expect(dateCard.textContent).toContain('5 jobs');
+    expect(dateCard.textContent).not.toContain('Total Posts:');
+    expect(dateCard.textContent).toContain('5 Posts');
     expect(dateCard.querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
     const actions = cards.querySelector('.detail-actions-card') as HTMLElement;
     expect(dateCard.nextElementSibling).toBe(actions);

@@ -157,7 +157,7 @@ export class LoginComponent implements OnInit, OnDestroy {
       ['Job ID', job.id], ['Job title', job.title], ['Company', job.company],
       ['Company image URL', job.companyImage], ['Job icon', job.jobIcon],
       ['Job type', job.jobType], ['Job status', job.status], ['Experience', job.experience],
-      ['Total posts', job.totalPosts], ['Walk-in date', job.walkInDate],
+      ['Total Posts', job.totalPosts], ['Walk-in date', job.walkInDate],
       ['Walk-in end date', job.walkInEndDate], ['Last date to apply', job.lastDateToApply],
       ['Description', job.description], ['Job information rows', job.fullInformationTableFormat],
       ['Full notification (HTML)', job.fullJobInformation], ['Official URL', job.companyOfficialUrl],

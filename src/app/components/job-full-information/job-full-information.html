@@ -10,7 +10,7 @@
         <div class="detail-date-card" *ngIf="currentJob.walkInDate || currentJob.lastDateToApply || currentJob.totalPosts">
           <span *ngIf="currentJob.walkInDate" class="detail-walkin-date"><i class="bi bi-calendar-event" aria-hidden="true"></i><span><strong>Walk-in date:</strong> {{ formatWalkInDate(currentJob.walkInDate, currentJob.walkInEndDate, displayDate) }}</span></span>
           <span *ngIf="currentJob.lastDateToApply" class="detail-walkin-date"><i class="bi bi-calendar-check" aria-hidden="true"></i><span><strong>Apply by:</strong> {{ displayDate(currentJob.lastDateToApply) }}</span></span>
-          <span *ngIf="currentJob.totalPosts" class="detail-post-count post-count"><i class="bi bi-fire" aria-hidden="true"></i><span>{{ currentJob.totalPosts }} {{ currentJob.totalPosts === 1 ? 'job' : 'jobs' }}</span></span>
+          <span *ngIf="currentJob.totalPosts" class="detail-post-count post-count"><i class="bi bi-fire" aria-hidden="true"></i><span>{{ currentJob.totalPosts }} {{ currentJob.totalPosts === 1 ? 'Post' : 'Posts' }}</span></span>
         </div>
         <div class="detail-actions-card">
           <div class="detail-heading-actions"><button class="icon-button" type="button" title="Share job" aria-label="Share job" (click)="shareJob()"><i class="bi bi-share" aria-hidden="true"></i> Share job</button><a class="detail-whatsapp-link" href="https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p" target="_blank" rel="noreferrer"><i class="bi bi-whatsapp" aria-hidden="true"></i> Job alerts</a></div>

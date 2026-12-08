@@ -206,10 +206,10 @@ describe('Home category routes', () => {
     expect(row.querySelector('.job-list-check')?.getAttribute('aria-hidden')).toBe('true');
     expect(row.querySelector('.job-title-line .job-company-line')).not.toBeNull();
     expect(row.querySelector('.job-company-line')?.textContent).toContain('Walk-in:');
-    expect(row.querySelector('.job-post-count')?.textContent?.trim()).toBe('5 jobs');
+    expect(row.querySelector('.job-post-count')?.textContent?.trim()).toBe('5 Posts');
     expect(row.querySelector('.job-post-count')?.parentElement).toBe(row.querySelector('.job-posted-date')?.parentElement);
     expect([...row.querySelectorAll('.job-company-line > span')].map((item) => item.textContent?.trim()))
-      .toEqual(['5 jobs', `Walk-in: ${component.postedDate('2026-12-10')}`, `Posted: ${component.postedDate(currentJob.createdDate)}`]);
+      .toEqual(['5 Posts', `Walk-in: ${component.postedDate('2026-12-10')}`, `Posted: ${component.postedDate(currentJob.createdDate)}`]);
     expect(row.querySelector('.job-posted-date')?.textContent?.trim())
       .toBe(`Posted: ${component.postedDate(currentJob.createdDate)}`);
     expect(row.querySelector('.job-posted-date')?.parentElement).toBe(row.querySelector('.job-company-date')?.parentElement);
@@ -334,7 +334,7 @@ describe('Home category routes', () => {
       expect(card.getAttribute('href')).toBe(`/job/featured-${index + 1}/featured-job-${index + 1}`);
     });
     expect(cards.map((card) => card.querySelector('.job-post-count')?.textContent?.trim()))
-      .toEqual(['200 posts', '1 post', undefined, undefined, '50 posts', '1000 posts']);
+      .toEqual(['200 Posts', '1 Post', undefined, undefined, '50 Posts', '1000 Posts']);
     expect(cards[0].querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
   });
 
@@ -350,9 +350,9 @@ describe('Home category routes', () => {
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
     const rows = harness.routeNativeElement!.querySelectorAll('.job-table tbody tr');
-    expect(rows[0].querySelector('.post-count')?.textContent?.trim()).toBe('1 job');
+    expect(rows[0].querySelector('.post-count')?.textContent?.trim()).toBe('1 Post');
     expect(rows[0].querySelector('.post-count .bi-fire')).toBeNull();
-    expect(rows[1].querySelector('.post-count')?.textContent?.trim()).toBe('200 jobs');
+    expect(rows[1].querySelector('.post-count')?.textContent?.trim()).toBe('200 Posts');
     expect(rows[2].querySelector('.post-count')).toBeNull();
     expect(rows[0].querySelector('.job-posted-date')).not.toBeNull();
   });

@@ -21,6 +21,14 @@ describe('Header category menu', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it('uses the supplied banner as the home link', () => {
+    const fixture = TestBed.createComponent(HeaderComponent);
+    fixture.detectChanges();
+    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.brand');
+    expect(link.getAttribute('aria-label')).toBe('Free Job Updates home');
+    expect(link.querySelector('img')?.getAttribute('src')).toBe('assets/images/FreejobUpdates%20Logo%20Banner.png');
+  });
+
   it('does not show a header search control', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.detectChanges();

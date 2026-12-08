@@ -161,6 +161,7 @@ describe('Home category routes', () => {
     const element: HTMLElement = harness.routeNativeElement!;
     expect(element.querySelector('.job-title-link')?.getAttribute('href'))
       .toBe('/job/current/analyst');
+    expect(element.querySelector('.job-table-identity')?.textContent).not.toContain(currentJob.company);
     expect(element.querySelector('.job-row-actions')).toBeNull();
     expect(element.querySelector('[aria-label="Share job"]')).toBeNull();
     expect(element.querySelector('[aria-label="View job details"]')).toBeNull();
@@ -261,7 +262,7 @@ describe('Home category routes', () => {
     expect(harness.routeNativeElement?.querySelector('.job-company-date')?.textContent).toContain('12 to 13/06/2026');
   });
 
-  it('shows a fire icon, title and available post count in each Top 6 card', async () => {
+  it('shows only the title in each Top 6 card', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -274,15 +275,10 @@ describe('Home category routes', () => {
     const cards = [...harness.routeNativeElement!.querySelectorAll<HTMLAnchorElement>('.top-job-link')];
     expect(cards).toHaveLength(6);
     cards.forEach((card, index) => {
-      expect(card.querySelector('.bi-fire')?.getAttribute('aria-hidden')).toBe('true');
-      expect(card.querySelector('strong')?.textContent?.trim()).toBe(`Featured job ${index + 1}`);
+      expect(card.textContent?.trim()).toBe(`Featured job ${index + 1}`);
+      expect(card.querySelector('.bi-fire')).toBeNull();
       expect(card.getAttribute('href')).toBe(`/job/featured-${index + 1}/featured-job-${index + 1}`);
     });
-    expect(cards.map((card) => card.querySelector('.job-post-count')?.textContent?.trim()))
-      .toEqual(['200 posts', '1 post', undefined, undefined, '50 posts', '1000 posts']);
-    for (const index of [0, 1, 4, 5]) {
-      expect(cards[index].querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
-    }
   });
 
   it('shows the fire icon for all listing post counts regardless of type or count', async () => {

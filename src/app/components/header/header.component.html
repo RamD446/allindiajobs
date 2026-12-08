@@ -1,14 +1,14 @@
 <header class="site-header">
   <div class="site-header-main">
     <div class="header-brand-group">
-      <button class="header-icon-button" type="button" (click)="toggleCategories()" aria-label="Browse job categories" [attr.aria-expanded]="categoriesOpen">
-        <i class="bi bi-list" aria-hidden="true"></i>
-      </button>
       <a class="brand" routerLink="/" aria-label="Free Job Updates home">
-        <span class="brand-wordmark"><strong>Free Job <span>Updates</span></strong><small>Latest Jobs. Free Alerts. Better Careers.</small></span>
+        <span class="brand-logo-frame"><img class="brand-logo" src="assets/images/FreejobUpdates%20Logo%20Banner.png" alt="" width="2172" height="724"></span>
       </a>
     </div>
     <div class="header-actions">
+      <button class="header-icon-button header-menu-button" type="button" (click)="toggleCategories()" aria-label="Browse job categories" [attr.aria-expanded]="categoriesOpen">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
       <div *ngIf="!authLoading" class="header-account">
         <ng-container *ngIf="isSignedIn; else loginLink">
           <button class="header-icon-button" type="button" aria-label="Open profile menu" [attr.aria-expanded]="profileOpen" aria-haspopup="menu" (click)="toggleProfile()"><i class="bi bi-person-circle" aria-hidden="true"></i></button>
@@ -18,7 +18,7 @@
             <button type="button" role="menuitem" (click)="signOutFromHeader()"><i class="bi bi-box-arrow-right" aria-hidden="true"></i>Sign out</button>
           </div>
         </ng-container>
-        <ng-template #loginLink><a class="header-login-link" routerLink="/login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i><span>Login</span></a></ng-template>
+        <ng-template #loginLink><a class="header-login-link" routerLink="/login" aria-label="Login"><i class="bi bi-box-arrow-in-right" aria-hidden="true"></i></a></ng-template>
       </div>
     </div>
   </div>

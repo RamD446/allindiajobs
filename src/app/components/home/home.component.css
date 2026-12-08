@@ -5,7 +5,7 @@
 .jobs-column { min-width: 0; }
 
 .top-jobs-section { margin: 0 0 8px; }
-.top-jobs-grid { display: grid; gap: 6px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.top-jobs-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .top-job-link { border: 1px solid transparent; border-radius: 10px; display: grid; gap: 3px; min-width: 0; padding: 8px 10px; text-decoration: none; }
 .top-job-tone-0 { background: #b9d8ff; border-color: #83b9f1; }
 .top-job-tone-1 { background: #b8edc8; border-color: #83d6a0; }
@@ -14,8 +14,6 @@
 .top-job-tone-4 { background: #ffe58f; border-color: #e8c94f; }
 .top-job-tone-5 { background: #a9e8dd; border-color: #71cbbd; }
 .top-job-link strong { color: #233357; font-size: 13px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
-.top-job-link strong .bi-fire { color: #9e251c; margin-right: 5px; }
-.top-job-link .job-post-count { color: #9e251c; font-size: 12px; }
 .top-job-link:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 
 .whatsapp-follow-card { align-items: center; background: #e7f8ef; border: 1px solid #bee8ce; border-radius: 12px; color: #172554; display: flex; gap: 8px; margin-bottom: 8px; padding: 7px 10px; text-decoration: none; }
@@ -49,7 +47,6 @@
 .job-identity-copy { min-width: 0; }
 .company-badge { align-items: center; background: #f0f4ff; border: 1px solid #e0e8fa; border-radius: 10px; color: #385dc5; display: flex; flex: 0 0 42px; font-size: 20px; height: 42px; justify-content: center; overflow: hidden; }
 .job-company-line { align-items: center; display: flex; flex-wrap: wrap; gap: 3px 6px; margin-bottom: 2px; }
-.job-company { color: #4c4fc0; font-size: 12px; font-weight: 700; }
 .job-company-date { color: #825223; font-size: 12px; font-weight: 600; }
 .job-company-line .job-post-count { font-size: 12px; }
 .tag { border-radius: 999px; font-size: 11px; font-weight: 700; line-height: 1; padding: 4px 8px; }
@@ -87,7 +84,7 @@
   .portal-content { padding: 28px 10px 0; }
   .browse-layout { grid-template-columns: minmax(0, 1fr); }
   .browse-sidebar { margin-top: 4px; }
-  .top-jobs-grid { gap: 5px; }
+  .top-jobs-grid { gap: 5px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .top-job-link { padding: 7px 8px; }
   .whatsapp-follow-card { gap: 8px; }
   .whatsapp-follow-action { font-size: 0; gap: 0; padding: 10px; }

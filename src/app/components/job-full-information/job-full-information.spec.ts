@@ -103,19 +103,24 @@ describe('Job detail video', () => {
     const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
     const records: Record<string, object> = {};
     for (let index = 0; index < 25; index++) {
-      records[`new-${index}`] = { title: `New ${index}`, company: 'Bank', description: '', createdDate: '2099-01-01' };
+      records[`new-${index}`] = { title: `New ${index}`, company: 'Bank', description: '', createdDate: '2099-01-01', jobType: 'Career' };
     }
     records['walk-in'] = { title: 'Walk-in', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Recent Walk-ins', walkInDate: today };
     records['inactive'] = { title: 'Inactive', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Recent Walk-ins', walkInDate: today, status: 'Inactive' };
+    records['government'] = { title: 'Government job', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Current Openings' };
+    records['inactive-government'] = { title: 'Inactive government', company: 'Bank', description: '', createdDate: '2020-01-01', jobType: 'Current Openings', status: 'Inactive' };
     listeners.get('jobs')!({ val: () => records, exists: () => true });
     fixture.detectChanges();
 
-    const sidebar = fixture.nativeElement.querySelector('.detail-sidebar') as HTMLElement;
+    const sidebar = fixture.nativeElement.querySelector('.jobs-sidebar') as HTMLElement;
     const walkIns = sidebar.querySelector('#walk-ins');
     const expiring = sidebar.querySelector('#expiring-jobs');
+    const government = sidebar.querySelector('#current-openings');
     expect(sidebar.firstElementChild).toBe(expiring);
-    expect(expiring?.nextElementSibling?.classList.contains('related-sidebar')).toBe(true);
-    expect(walkIns?.previousElementSibling?.classList.contains('related-sidebar')).toBe(true);
+    expect(expiring?.nextElementSibling).toBe(walkIns);
+    expect(walkIns?.nextElementSibling).toBe(government);
+    expect(government?.querySelectorAll('.sidebar-job')).toHaveLength(1);
+    expect(government?.querySelector('.sidebar-job strong')?.textContent).toBe('Government job');
     expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
     expect(walkIns?.querySelector('.sidebar-job')?.getAttribute('href')).toBe('/job/walk-in/walk-in');
     expect(walkIns?.querySelector('footer a')?.getAttribute('href')).toBe('/jobcategories/recent-walk-ins');
@@ -125,8 +130,7 @@ describe('Job detail video', () => {
     component.sidebarJobs = [];
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
-    expect(sidebar.querySelector('#walk-ins')).toBeNull();
-    expect(expiring?.nextElementSibling?.classList.contains('related-sidebar')).toBe(true);
+    expect(sidebar.querySelector('#walk-ins .sidebar-empty')?.textContent).toContain('No recent walk-ins');
   });
 
   it('shows the job title without a company image or job icon in the header', () => {
@@ -196,18 +200,19 @@ describe('Job detail video', () => {
     };
     component.recentJobs = [{
       id: 'recent', title: 'Recent opening', company: 'Bank', description: '', createdDate: '',
-      otherLink: 'https://bank.test/apply'
+      jobType: 'Current Openings', otherLink: 'https://bank.test/apply'
     }];
+    component.sidebarJobs = component.recentJobs;
     fixture.detectChanges();
 
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('.comments-section')).toBeNull();
     expect(element.textContent).not.toContain('JOIN THE CONVERSATION');
     expect(element.textContent).not.toContain('KEEP EXPLORING');
-    expect(element.querySelector('.related-sidebar h2')?.textContent).toBe('Recent openings');
-    expect(element.querySelector('.related-job-link')?.textContent).toContain('Recent opening');
-    expect(element.querySelector('.related-sidebar > .related-sidebar-body .related-job-link')?.getAttribute('href')).toBe('/job/recent/recent-opening');
-    expect(element.querySelector('.related-sidebar > footer .all-jobs-link')?.getAttribute('href')).toBe('/');
+    expect(element.querySelector('#current-openings h2')?.textContent).toBe('Recent government jobs');
+    expect(element.querySelector('#current-openings .sidebar-job')?.textContent).toContain('Recent opening');
+    expect(element.querySelector('#current-openings .sidebar-job')?.getAttribute('href')).toBe('/job/recent/recent-opening');
+    expect(element.querySelector('#current-openings footer .side-link')?.getAttribute('href')).toBe('/jobcategories/current-openings');
     expect(element.querySelector('.related-apply-link')).toBeNull();
   });
 

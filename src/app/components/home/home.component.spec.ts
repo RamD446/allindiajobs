@@ -1,11 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 import { ChangeDetectorRef } from '@angular/core';
+import { By } from '@angular/platform-browser';
 import { provideRouter, Router } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { vi } from 'vitest';
 import { routes } from '../../app.routes';
 import { Job } from '../../models/job.model';
 import { HomeComponent } from './home.component';
+import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 
 const listeners = vi.hoisted(() => new Map<string, (snapshot: { val: () => unknown }) => void>());
 
@@ -65,15 +67,17 @@ describe('Home category routes', () => {
     harness.detectChanges();
 
     expect(component.filteredJobs.map((job) => job.id)).toEqual(['current', 'walkIn']);
-    expect(component.recentCurrentOpenings.map((job) => job.id)).toEqual(['current']);
-    expect(component.recentWalkIns.map((job) => job.id)).toEqual(['walkIn']);
+    const sidebar = harness.routeDebugElement!.query(By.directive(JobSidebarComponent)).componentInstance as JobSidebarComponent;
+    expect(sidebar.recentGovernmentJobs.map((job) => job.id)).toEqual(['current']);
+    expect(sidebar.recentWalkIns.map((job) => job.id)).toEqual(['walkIn']);
     expect(component.topJobs.map((job) => job.id)).toEqual(['current']);
     expect(harness.routeNativeElement?.textContent).not.toContain('Hidden current');
     expect(harness.routeNativeElement?.textContent).not.toContain('Hidden walk-in');
 
     emit('jobs', { ...records, hiddenCurrent: { ...inactiveCurrent, status: 'Active' }, current: { ...currentJob, status: 'Inactive' } });
+    harness.detectChanges();
     expect(component.topJobs.map((job) => job.id)).toEqual(['hiddenCurrent']);
-    expect(component.recentCurrentOpenings.map((job) => job.id)).toEqual(['hiddenCurrent']);
+    expect(sidebar.recentGovernmentJobs.map((job) => job.id)).toEqual(['hiddenCurrent']);
   });
 
   it('loads categories from their URL and retains old query filter links', async () => {
@@ -269,7 +273,7 @@ describe('Home category routes', () => {
     component.jobs = [currentJob, careerJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
-    expect(harness.routeNativeElement?.querySelector('#walk-ins')).toBeNull();
+    expect(harness.routeNativeElement?.querySelector('#walk-ins .sidebar-empty')?.textContent).toContain('No recent walk-ins');
 
     component.jobs = [currentJob, careerJob, walkInJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
@@ -278,13 +282,35 @@ describe('Home category routes', () => {
     expect(walkIns?.querySelectorAll('.sidebar-job')).toHaveLength(1);
     expect(walkIns?.querySelector('.side-link')).not.toBeNull();
     const current = harness.routeNativeElement?.querySelector('#current-openings');
+    expect([...harness.routeNativeElement!.querySelectorAll('.jobs-sidebar > section')].map((section) => section.id))
+      .toEqual(['expiring-jobs', 'walk-ins', 'current-openings']);
     for (const [card, heading, title, button] of [
-      [current, 'Recent current openings', currentJob.title, 'More current openings'],
+      [current, 'Recent government jobs', currentJob.title, 'More current openings'],
       [walkIns, 'Recent walk-ins', walkInJob.title, 'More walk-in jobs']
     ] as const) {
       expect(card?.querySelector(':scope > h2')?.textContent?.trim()).toBe(heading);
       expect(card?.querySelector(':scope > .side-section-body .sidebar-job strong')?.textContent?.trim()).toBe(title);
-      expect(card?.querySelector(':scope > footer button')?.getAttribute('aria-label')).toBe(button);
+      expect(card?.querySelector(':scope > footer a')?.getAttribute('aria-label')).toBe(button);
+    }
+  });
+
+  it('preserves search when navigating from sidebar category links', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/?q=Analyst', HomeComponent);
+    component.loading = false;
+    component.jobs = [currentJob, walkInJob];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    const link = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('#walk-ins .side-link')!;
+    expect(link.getAttribute('href')).toBe('/jobcategories/recent-walk-ins?q=Analyst');
+    const scroll = vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    try {
+      link.click();
+      await harness.fixture.whenStable();
+      expect(TestBed.inject(Router).url).toBe('/jobcategories/recent-walk-ins?q=Analyst');
+    } finally {
+      scroll.mockRestore();
     }
   });
 
@@ -313,7 +339,8 @@ describe('Home category routes', () => {
     listeners.get('jobs')!({ val: () => records });
     harness.detectChanges();
 
-    expect(component.expiringJobs.map(({ job }) => job.id))
+    const sidebar = harness.routeDebugElement!.query(By.directive(JobSidebarComponent)).componentInstance as JobSidebarComponent;
+    expect(sidebar.expiringJobs.map(({ job }) => job.id))
       .toEqual(Array.from({ length: 10 }, (_, index) => `closing-${index + 1}`));
     const card = harness.routeNativeElement?.querySelector('#expiring-jobs');
     expect(card?.parentElement?.firstElementChild).toBe(card);
@@ -327,7 +354,9 @@ describe('Home category routes', () => {
       { ...currentJob, id: 'today', lastDateToApply: day(0) },
       { ...currentJob, id: 'yesterday', lastDateToApply: day(-1) }
     ];
-    expect(component.expiringJobs.map(({ job }) => job.id)).toEqual(['today', 'six-days']);
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+    expect(sidebar.expiringJobs.map(({ job }) => job.id)).toEqual(['today', 'six-days']);
   });
 
   it('shows a walk-in range in the listing', async () => {

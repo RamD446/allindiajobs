@@ -1,7 +1,6 @@
 import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { Router, RouterModule } from '@angular/router';
+import { RouterModule } from '@angular/router';
 import { onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth } from '../../../config/firebase.config';
 import {
@@ -11,14 +10,12 @@ import {
 @Component({
   selector: 'app-header',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule],
+  imports: [CommonModule, RouterModule],
   templateUrl: './header.component.html',
   styleUrl: './header.component.css'
 })
 export class HeaderComponent implements OnInit, OnDestroy {
-  searchOpen = false;
   categoriesOpen = false;
-  searchQuery = '';
   authLoading = true;
   isSignedIn = false;
   userEmail = '';
@@ -31,7 +28,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   readonly jobTypeFilters = JOB_TYPE_FILTERS;
   readonly experienceJobFilters = EXPERIENCE_JOB_FILTERS;
 
-  constructor(private router: Router, private cdr: ChangeDetectorRef, private hostElement: ElementRef<HTMLElement>) {}
+  constructor(private cdr: ChangeDetectorRef, private hostElement: ElementRef<HTMLElement>) {}
 
   ngOnInit(): void {
     this.stopAuth = onAuthStateChanged(auth, (user) => {
@@ -47,22 +44,14 @@ export class HeaderComponent implements OnInit, OnDestroy {
     this.stopAuth?.();
   }
 
-  toggleSearch(): void {
-    this.searchOpen = !this.searchOpen;
-    this.categoriesOpen = false;
-    this.profileOpen = false;
-  }
-
   toggleCategories(): void {
     this.categoriesOpen = !this.categoriesOpen;
-    this.searchOpen = false;
     this.profileOpen = false;
   }
 
   toggleProfile(): void {
     if (!this.isSignedIn) return;
     this.profileOpen = !this.profileOpen;
-    this.searchOpen = false;
     this.categoriesOpen = false;
   }
 
@@ -71,14 +60,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
     await signOut(auth);
   }
 
-  submitSearch(): void {
-    const query = this.searchQuery.trim();
-    void this.router.navigate(['/'], { queryParams: { q: query || null } });
-    this.searchOpen = false;
-  }
-
   closeMenus(): void {
-    this.searchOpen = false;
     this.categoriesOpen = false;
     this.profileOpen = false;
   }

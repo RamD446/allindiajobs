@@ -21,6 +21,14 @@ describe('Header category menu', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it('does not show a header search control', () => {
+    const fixture = TestBed.createComponent(HeaderComponent);
+    fixture.detectChanges();
+    const element: HTMLElement = fixture.nativeElement;
+    expect(element.querySelector('[aria-label="Search jobs"]')).toBeNull();
+    expect(element.querySelector('input[type="search"]')).toBeNull();
+  });
+
   it('expands and collapses the six job type links', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.componentInstance.toggleCategories();

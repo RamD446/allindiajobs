@@ -22,10 +22,10 @@
 
   .mobile-bottom-nav {
     align-items: stretch;
-    background: #176637;
-    border-top: 1px solid #12542d;
+    background: #1d4ed8;
+    border-top: 1px solid #1e40af;
     bottom: 0;
-    box-shadow: 0 -3px 14px rgba(24, 53, 35, .1);
+    box-shadow: 0 -3px 14px rgba(30, 64, 175, .1);
     display: flex;
     justify-content: space-around;
     left: 0;
@@ -53,12 +53,6 @@
   .mobile-bottom-nav a i {
     font-size: 16px;
     line-height: 1;
-  }
-
-  .mobile-bottom-nav a.active,
-  .mobile-bottom-nav a:focus-visible {
-    background: #27834a;
-    color: #fff;
   }
 
   .mobile-bottom-nav a:focus-visible {

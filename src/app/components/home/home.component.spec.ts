@@ -188,11 +188,11 @@ describe('Home category routes', () => {
     expect(youtube.querySelector('.bi-youtube')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('shows a linked title without a view action in the job table', async () => {
+  it('shows the linked title and posted date alongside job dates without a view action', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
-    component.jobs = [currentJob, careerJob];
+    component.jobs = [{ ...currentJob, walkInDate: '2026-12-10', totalPosts: 5 }, careerJob];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
 
@@ -202,9 +202,18 @@ describe('Home category routes', () => {
     expect(element.querySelector('.job-table thead')?.classList.contains('visually-hidden')).toBe(true);
     expect(element.querySelector('.job-title-link')?.getAttribute('href'))
       .toBe('/job/current/analyst');
-    expect(element.querySelector('.job-title-line')?.nextElementSibling?.textContent?.trim())
+    const row = element.querySelector('.job-table-identity')!;
+    expect(row.querySelector('.job-list-check')?.getAttribute('aria-hidden')).toBe('true');
+    expect(row.querySelector('.job-title-line .job-company-line')).not.toBeNull();
+    expect(row.querySelector('.job-company-line')?.textContent).toContain('Walk-in:');
+    expect(row.querySelector('.job-post-count')?.textContent?.trim()).toBe('5 jobs');
+    expect(row.querySelector('.job-post-count')?.parentElement).toBe(row.querySelector('.job-posted-date')?.parentElement);
+    expect([...row.querySelectorAll('.job-company-line > span')].map((item) => item.textContent?.trim()))
+      .toEqual(['5 jobs', `Walk-in: ${component.postedDate('2026-12-10')}`, `Posted: ${component.postedDate(currentJob.createdDate)}`]);
+    expect(row.querySelector('.job-posted-date')?.textContent?.trim())
       .toBe(`Posted: ${component.postedDate(currentJob.createdDate)}`);
-    expect(element.querySelector('.job-view-link')).toBeNull();
+    expect(row.querySelector('.job-posted-date')?.parentElement).toBe(row.querySelector('.job-company-date')?.parentElement);
+    expect(row.querySelector('.job-view-link')).toBeNull();
     expect(element.querySelectorAll('.job-table tbody tr:first-child td')).toHaveLength(1);
     expect(element.querySelector('.job-table tbody tr:first-child .tag-new')).toBeNull();
     expect(element.querySelector('.job-table-identity')?.textContent).not.toContain(currentJob.company);
@@ -215,7 +224,7 @@ describe('Home category routes', () => {
     expect(element.querySelector('[aria-label="Share job"]')).toBeNull();
   });
 
-  it('binds company images and falls back to selected icons or a globe', async () => {
+  it('does not show company images or job icons in the job table', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -226,10 +235,8 @@ describe('Home category routes', () => {
     ];
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
-    const badges = harness.routeNativeElement!.querySelectorAll('.job-table-identity .company-badge');
-    expect(badges[0].querySelector('img')?.getAttribute('src')).toBe('https://example.test/logo.png');
-    expect(badges[1].querySelector('.bi-laptop')).not.toBeNull();
-    expect(badges[2].querySelector('.bi-globe')).not.toBeNull();
+    expect(harness.routeNativeElement!.querySelector('.job-table-identity app-company-image')).toBeNull();
+    expect(harness.routeNativeElement!.querySelector('.job-table-identity .company-badge')).toBeNull();
   });
 
   it('shows only Recent Walk-ins in the walk-in sidebar', async () => {
@@ -331,7 +338,7 @@ describe('Home category routes', () => {
     expect(cards[0].querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('shows the fire icon for all listing post counts regardless of type or count', async () => {
+  it('shows available post counts alongside dates in the job list', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -343,9 +350,11 @@ describe('Home category routes', () => {
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
     const rows = harness.routeNativeElement!.querySelectorAll('.job-table tbody tr');
-    expect(rows[0].querySelector('.post-count .bi-fire')).not.toBeNull();
-    expect(rows[1].querySelector('.post-count .bi-fire')).not.toBeNull();
+    expect(rows[0].querySelector('.post-count')?.textContent?.trim()).toBe('1 job');
+    expect(rows[0].querySelector('.post-count .bi-fire')).toBeNull();
+    expect(rows[1].querySelector('.post-count')?.textContent?.trim()).toBe('200 jobs');
     expect(rows[2].querySelector('.post-count')).toBeNull();
+    expect(rows[0].querySelector('.job-posted-date')).not.toBeNull();
   });
 
   it('filters each of the six job types and experience links', async () => {

@@ -60,17 +60,26 @@ describe('Job detail video', () => {
     component.job = {
       id: 'job', title: 'Analyst', company: 'Bank', description: '', createdDate: '2026-12-06',
       createdBy: 'FreeJobUpdates - Team', walkInDate: '2026-12-10', totalPosts: 5,
+      jobType: 'Recent Walk-ins', experience: 'Fresher',
       otherLink: 'https://example.test/apply'
     };
     fixture.detectChanges();
     const heading: HTMLElement = fixture.nativeElement.querySelector('.detail-heading');
-    const company = heading.querySelector('.detail-company-line');
+    const cards = heading.nextElementSibling as HTMLElement;
+    const dateCard = cards.querySelector('.detail-date-card') as HTMLElement;
     const facts = fixture.nativeElement.querySelector('.publication-card') as HTMLElement;
-    expect(company?.textContent).not.toContain('Bank');
-    expect(company?.textContent).toContain('Walk-in date:');
-    expect(company?.textContent).toContain('5 jobs');
-    expect(company?.querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
-    expect(heading.querySelector('.detail-heading-actions')).not.toBeNull();
+    expect(heading.textContent).not.toContain('Bank');
+    expect(heading.textContent).not.toContain('Recent Walk-ins');
+    expect(heading.textContent).not.toContain('Fresher');
+    expect(cards.classList.contains('detail-cards')).toBe(true);
+    expect(dateCard.textContent).toContain('Walk-in date:');
+    expect(dateCard.textContent).not.toContain('Total posts:');
+    expect(dateCard.textContent).toContain('5 jobs');
+    expect(dateCard.querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
+    const actions = cards.querySelector('.detail-actions-card') as HTMLElement;
+    expect(dateCard.nextElementSibling).toBe(actions);
+    expect(actions.querySelector('button[aria-label="Share job"]')).not.toBeNull();
+    expect(actions.querySelector('.detail-whatsapp-link')?.textContent).toContain('Job alerts');
     expect(heading.textContent).not.toContain('FreeJobUpdates - Team');
     expect(facts.previousElementSibling?.classList.contains('important-links-section')).toBe(true);
     expect([...facts.querySelectorAll('tbody th')].map((cell) => cell.textContent?.trim()))
@@ -137,7 +146,7 @@ describe('Job detail video', () => {
     expect(fixture.nativeElement.querySelector('.detail-walkin-date')?.textContent).toContain('12 June 2026');
   });
 
-  it('binds the company image and falls back to the selected icon or globe', () => {
+  it('shows the job title without a company image or job icon in the header', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     fixture.componentInstance.loading = false;
     fixture.componentInstance.job = {
@@ -145,16 +154,10 @@ describe('Job detail video', () => {
       companyImage: 'https://example.test/logo.png', jobIcon: 'bi-bank'
     };
     fixture.detectChanges();
-    const badge = fixture.nativeElement.querySelector('.detail-heading .company-badge') as HTMLElement;
-    expect(badge.querySelector('img')?.getAttribute('src')).toBe('https://example.test/logo.png');
-    fixture.componentInstance.job.companyImage = '';
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(badge.querySelector('.bi-bank')).not.toBeNull();
-    fixture.componentInstance.job.jobIcon = '';
-    fixture.changeDetectorRef.markForCheck();
-    fixture.detectChanges();
-    expect(badge.querySelector('.bi-globe')).not.toBeNull();
+    const heading = fixture.nativeElement.querySelector('.detail-heading') as HTMLElement;
+    expect(heading.querySelector('h1')?.textContent).toContain('Analyst');
+    expect(heading.querySelector('app-company-image')).toBeNull();
+    expect(fixture.nativeElement.querySelector('.detail-date-card')).toBeNull();
   });
 
   it.each([null, '', '   ', '<p></p>', '<p><br></p>'])(
@@ -186,7 +189,7 @@ describe('Job detail video', () => {
     expect(fixture.nativeElement.querySelector('.detail-main > .detail-section .rich-text')?.textContent).toBe('Role details');
   });
 
-  it('shows job information without the glance label', () => {
+  it('shows job information under the job overview heading', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     fixture.componentInstance.loading = false;
     fixture.componentInstance.job = {
@@ -197,6 +200,7 @@ describe('Job detail video', () => {
 
     const element: HTMLElement = fixture.nativeElement;
     expect(element.querySelector('table[aria-label="Job information"]')?.textContent).toContain('Hyderabad');
+    expect(element.querySelector('.job-glance-table thead th')?.textContent).toBe('JOB OVERVIEW');
     expect(element.textContent).not.toContain('JOB GLANCE');
   });
 
@@ -248,7 +252,7 @@ describe('Job detail video', () => {
     expect(heading?.querySelector('.read-also-label')).toBeNull();
     expect(heading?.querySelector('.read-also-title')?.textContent?.trim()).toBe('Latest opening');
     expect(heading?.querySelector('a')?.getAttribute('href')).toBe('/job/latest/latest-opening');
-    expect(heading?.nextElementSibling?.querySelector('.eyebrow')?.textContent).toBe('MORE INFORMATION:');
+    expect(heading?.nextElementSibling?.querySelector('.detail-information-heading h2')?.textContent).toBe('Full job information');
     component.job.fullJobInformation = '';
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
@@ -270,7 +274,7 @@ describe('Job detail video', () => {
     fixture.detectChanges();
 
     const notification = [...fixture.nativeElement.querySelectorAll('.detail-section')]
-      .find((section: Element) => section.querySelector('.eyebrow')?.textContent?.includes('MORE INFORMATION'))
+      .find((section: Element) => section.querySelector('.detail-information-heading h2')?.textContent?.includes('Full job information'))
       ?.querySelector('.rich-text');
     expect(notification.querySelector('strong')?.textContent).toBe('full notification');
   });
@@ -305,7 +309,7 @@ describe('Job detail video', () => {
 
     const element: HTMLElement = fixture.nativeElement;
     const moreInformation = [...element.querySelectorAll('.detail-section')]
-      .find((section) => section.textContent?.includes('MORE INFORMATION'));
+      .find((section) => section.querySelector('.detail-information-heading h2')?.textContent === 'Full job information');
     const linksSection = element.querySelector('.important-links-section');
     expect(moreInformation?.nextElementSibling).toBe(linksSection);
     const table = element.querySelector('.important-links-table');

@@ -8,7 +8,6 @@ import { Subscription } from 'rxjs';
 import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
-import { CompanyImageComponent } from '../shared/company-image/company-image.component';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
 import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
@@ -16,7 +15,7 @@ import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, RouterModule, CompanyImageComponent, PageLoaderComponent],
+  imports: [CommonModule, RouterModule, PageLoaderComponent],
   templateUrl: './job-full-information.html',
   styleUrls: ['./job-full-information.css', '../shared/job-sidebar.css', '../shared/post-count.css']
 })

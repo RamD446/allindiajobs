@@ -3,7 +3,7 @@
 .site-header-main { align-items: center; display: flex; height: 56px; justify-content: space-between; margin: 0 auto; max-width: 1180px; padding: 0 28px; }
 .header-brand-group, .header-actions, .brand { align-items: center; display: flex; gap: 10px; }
 .brand { color: #fff; text-decoration: none; }
-.brand-logo-frame { background: #fff; border-radius: 4px; display: block; height: 42px; overflow: hidden; position: relative; width: 180px; }
+.brand-logo-frame { background: #fff; border-radius: 4px; display: block; height: 35px; overflow: hidden; position: relative; width: 150px; }
 .brand-logo { display: block; height: auto; left: 50%; max-width: none; position: absolute; top: 50%; transform: translate(-50%, -50%); width: calc(100% + 6px); }
 .header-icon-button { align-items: center; background: rgba(255,255,255,.08); border: 1px solid rgba(255,255,255,.27); border-radius: 4px; color: #fff; cursor: pointer; display: inline-flex; height: 36px; justify-content: center; width: 36px; }
 .header-icon-button i { font-size: 17px; }
@@ -36,4 +36,4 @@
 .category-submenu { border-left: 1px solid #cbd9ea; margin: 2px 0 6px 17px; padding-left: 8px; }
 .category-drawer .category-submenu a { font-size: 12px; gap: 8px; justify-content: flex-start; min-height: 32px; padding: 4px 8px; }
 .category-submenu a::before { background: #8ca5c2; border-radius: 50%; content: ''; flex: 0 0 4px; height: 4px; }
-@media (max-width: 600px) { .site-header-main { height: 50px; padding: 0 14px; } .header-brand-group, .header-actions { gap: 7px; } .brand-logo-frame { height: 38px; width: 165px; } .header-login-link, .header-icon-button { height: 33px; width: 33px; } }
+@media (max-width: 600px) { .site-header-main { height: 50px; padding: 0 14px; } .header-brand-group, .header-actions { gap: 7px; } .brand-logo-frame { height: 33px; width: 140px; } .header-login-link, .header-icon-button { height: 33px; width: 33px; } }

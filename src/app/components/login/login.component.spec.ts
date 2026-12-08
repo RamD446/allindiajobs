@@ -117,6 +117,47 @@ describe('LoginComponent job editor', () => {
     expect(fixture.nativeElement.querySelector('.admin-job-actions a')?.getAttribute('href')).toBe('/job/job-1/job');
   });
 
+  it('copies the selected job details including the full notification HTML', async () => {
+    const fixture = await createJobList(2);
+    Object.assign(fixture.componentInstance.jobs[1], {
+      description: 'Role description', fullInformationTableFormat: 'Location: Hyderabad',
+      fullJobInformation: '<p>Complete <strong>notification</strong></p>',
+      companyOfficialUrl: 'https://example.test', totalPosts: 5, jobIcon: 'bi-bank'
+    });
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+
+    const buttons = fixture.nativeElement.querySelectorAll('button[aria-label^="Copy job "]') as NodeListOf<HTMLButtonElement>;
+    expect(buttons[1].previousElementSibling?.textContent).toBe('View');
+    buttons[1].click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const text = writeText.mock.calls[0][0] as string;
+    expect(text).toContain('Job title: Role 2');
+    expect(text).toContain('Company: Employer');
+    expect(text).toContain('Description: Role description');
+    expect(text).toContain('Job information rows: Location: Hyderabad');
+    expect(text).toContain('Full notification (HTML): <p>Complete <strong>notification</strong></p>');
+    expect(text).toContain('Official URL: https://example.test');
+    expect(text).toContain('Total posts: 5');
+    expect(text).toContain('Job icon: bi-bank');
+    expect(fixture.nativeElement.textContent).toContain('Job details copied to the clipboard.');
+  });
+
+  it('reports a clipboard copy failure', async () => {
+    const fixture = await createJobList(1);
+    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Permission denied')) } });
+    vi.spyOn(console, 'error').mockImplementation(() => {});
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Copy job Role 1"]')!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('[role="status"]')?.textContent)
+      .toContain('Unable to copy job details.');
+  });
+
   it('shares the selected published job with its details link and dates', async () => {
     const fixture = await createJobList(2);
     fixture.componentInstance.jobs[1].lastDateToApply = '2026-12-01';

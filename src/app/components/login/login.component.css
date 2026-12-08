@@ -76,7 +76,7 @@
 .admin-job-info > span { align-items: center; color: #687581; display: flex; flex-wrap: wrap; font-size: 9px; gap: 7px; overflow-wrap: anywhere; }
 .admin-job-info i { background: #a6b0a7; border-radius: 50%; height: 3px; width: 3px; }
 .admin-job-row time { color: #687581; font-size: 9px; white-space: nowrap; }
-.admin-job-actions { display: flex; gap: 11px; }
+.admin-job-actions { display: flex; flex-wrap: wrap; gap: 4px 11px; }
 .text-action { background: transparent; border: 0; color: #16466b; cursor: pointer; font-size: 9px; font-weight: 700; padding: 5px 0; }
 .danger-action { color: #a94329; }
 .admin-toast { box-shadow: 0 8px 24px rgba(8,29,49,.22); max-width: min(380px, calc(100vw - 32px)); position: fixed; right: 16px; top: 80px; width: 100%; z-index: 1200; }

@@ -150,6 +150,35 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.cdr.markForCheck();
   }
 
+  async copyJob(job: Job): Promise<void> {
+    this.shareMessage = '';
+    const fields: Array<[string, string | number | null | undefined]> = [
+      ['Job ID', job.id], ['Job title', job.title], ['Company', job.company],
+      ['Company image URL', job.companyImage], ['Job icon', job.jobIcon],
+      ['Job type', job.jobType], ['Job status', job.status], ['Experience', job.experience],
+      ['Total posts', job.totalPosts], ['Walk-in date', job.walkInDate],
+      ['Walk-in end date', job.walkInEndDate], ['Last date to apply', job.lastDateToApply],
+      ['Description', job.description], ['Job information rows', job.fullInformationTableFormat],
+      ['Full notification (HTML)', job.fullJobInformation], ['Official URL', job.companyOfficialUrl],
+      ['Apply URL', job.otherLink], ['PDF URL', job.applyPdfLink], ['YouTube URL', job.youtubeUrl],
+      ['Created by', job.createdBy], ['Created date', job.createdDate], ['Updated date', job.updatedDate]
+    ];
+    const text = fields
+      .filter(([, value]) => value !== null && value !== undefined && value !== '')
+      .map(([label, value]) => `${label}: ${value}`)
+      .join('\n\n');
+
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard is not available in this browser.');
+      await navigator.clipboard.writeText(text);
+      this.shareMessage = 'Job details copied to the clipboard.';
+    } catch (error) {
+      console.error('Unable to copy job details', error);
+      this.shareMessage = 'Unable to copy job details. Please try again.';
+    }
+    this.cdr.markForCheck();
+  }
+
   get availableTopJobs(): Job[] {
     const selectedIds = new Set(this.selectedTopJobs.map((job) => job.id));
     return this.jobs.filter((job) => !selectedIds.has(job.id));

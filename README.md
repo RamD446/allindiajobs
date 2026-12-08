@@ -44,7 +44,9 @@ The header stays at the top of the viewport when scrolling in either direction.
 Internal footer links also scroll to the top, including links to the current page.
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
-controls, a View link to each job's details, and a Share action. Search and
+controls, a View link to each job's details, and Copy job and Share actions.
+Copy job copies the populated job fields to the clipboard, including the full
+notification as HTML. Search and
 job-type changes return to the first page. Export XLS continues to export all
 jobs, not just the visible page.
 Job status defaults to Active for new jobs and older records without a status.

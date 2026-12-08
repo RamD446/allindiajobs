@@ -7,6 +7,7 @@ import { combineLatest, Subscription } from 'rxjs';
 import { db } from '../../../config/firebase.config';
 import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 import { CompanyImageComponent } from '../shared/company-image/company-image.component';
+import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
 import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
 import {
@@ -17,7 +18,7 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, CompanyImageComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, CompanyImageComponent, PageLoaderComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css', '../shared/job-sidebar.css', '../shared/post-count.css']
 })

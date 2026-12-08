@@ -9,6 +9,7 @@ import { auth, db } from '../../../config/firebase.config';
 import { getJobLink, JOB_TYPES, Job, normalizeJobRecord, normalizeJobType } from '../../models/job.model';
 import { TiptapEditorComponent } from '../shared/tiptap-editor/tiptap-editor.component';
 import { CompanyImageComponent } from '../shared/company-image/company-image.component';
+import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { youtubeEmbedUrl } from '../../utils/youtube';
 import { shareJobMessage } from '../../utils/job-share';
 import { validWalkInRange } from '../../utils/walk-in-date';
@@ -42,7 +43,7 @@ function emptyDraft(): Job {
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent, CompanyImageComponent],
+  imports: [CommonModule, FormsModule, RouterModule, TiptapEditorComponent, CompanyImageComponent, PageLoaderComponent],
   templateUrl: './login.component.html',
   styleUrl: './login.component.css'
 })

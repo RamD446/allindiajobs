@@ -27,6 +27,32 @@ describe('Job detail video', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
+  it('shows up to 10 randomly selected unique recent companies without reshuffling on render', () => {
+    const fixture = TestBed.createComponent(JobFullInformation);
+    const component = fixture.componentInstance;
+    vi.spyOn(window, 'scrollTo').mockImplementation(() => {});
+    vi.spyOn(Math, 'random').mockReturnValue(0);
+    component['loadJob']('current');
+    component.job = { id: 'current', title: 'Current', company: 'Bank', description: '', createdDate: '' };
+    component.loading = false;
+    const records: Record<string, object> = {};
+    for (let index = 0; index < 15; index++) {
+      records[`job-${index}`] = { title: `Job ${index}`, company: `Company ${index}`, description: '', createdDate: '' };
+    }
+    listeners.get('jobs')!({ val: () => records, exists: () => true });
+    fixture.detectChanges();
+    const selected = [...component.popularCompanies];
+    expect(selected).toHaveLength(10);
+    expect(new Set(selected).size).toBe(10);
+    expect(selected[0]).toBe('Company 1');
+    expect(fixture.nativeElement.querySelectorAll('.company-chip')).toHaveLength(10);
+    fixture.detectChanges();
+    expect(component.popularCompanies).toEqual(selected);
+
+    listeners.get('jobs')!({ val: () => ({ a: records['job-0'], b: records['job-0'], c: records['job-1'] }), exists: () => true });
+    expect(component.popularCompanies).toHaveLength(2);
+  });
+
   it('shows creation date and author with icons above the share actions', () => {
     const fixture = TestBed.createComponent(JobFullInformation);
     const component = fixture.componentInstance;

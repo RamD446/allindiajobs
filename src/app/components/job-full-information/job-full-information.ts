@@ -9,13 +9,14 @@ import { shareJobMessage } from '../../utils/job-share';
 import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
 import { CompanyImageComponent } from '../shared/company-image/company-image.component';
+import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
 import { getExpiringJobs, getRecentWalkIns } from '../../utils/job-sidebar';
 
 @Component({
   selector: 'app-job-full-information',
   standalone: true,
-  imports: [CommonModule, RouterModule, CompanyImageComponent],
+  imports: [CommonModule, RouterModule, CompanyImageComponent, PageLoaderComponent],
   templateUrl: './job-full-information.html',
   styleUrls: ['./job-full-information.css', '../shared/job-sidebar.css', '../shared/post-count.css']
 })
@@ -23,6 +24,7 @@ export class JobFullInformation implements OnInit, OnDestroy {
   job: Job | null = null;
   recentJobs: Job[] = [];
   sidebarJobs: Job[] = [];
+  popularCompanies: string[] = [];
   loading = true;
   shareMessage = '';
   readonly jobLink = getJobLink;
@@ -70,6 +72,7 @@ export class JobFullInformation implements OnInit, OnDestroy {
     this.job = null;
     this.recentJobs = [];
     this.sidebarJobs = [];
+    this.popularCompanies = [];
     window.scrollTo({ top: 0, behavior: 'auto' });
     this.cdr.detectChanges();
 
@@ -91,10 +94,17 @@ export class JobFullInformation implements OnInit, OnDestroy {
       this.sidebarJobs = data ? Object.entries(data).map(([id, item]) => normalizeJobRecord(id, item)) : [];
       this.sidebarJobs.sort((first, second) => this.time(second.createdDate) - this.time(first.createdDate));
       this.recentJobs = this.sidebarJobs.filter((job) => job.id !== jobId).slice(0, 20);
+      const companies = [...new Set(this.recentJobs.map((job) => job.company?.trim()).filter((value): value is string => Boolean(value)))];
+      for (let index = companies.length - 1; index > 0; index--) {
+        const selected = Math.floor(Math.random() * (index + 1));
+        [companies[index], companies[selected]] = [companies[selected], companies[index]];
+      }
+      this.popularCompanies = companies.slice(0, 10);
       this.cdr.detectChanges();
     }, () => {
       this.recentJobs = [];
       this.sidebarJobs = [];
+      this.popularCompanies = [];
       this.cdr.detectChanges();
     });
 
@@ -125,10 +135,6 @@ export class JobFullInformation implements OnInit, OnDestroy {
 
   get displayedFullJobInformation(): string {
     return this.job?.fullJobInformation || '';
-  }
-
-  get popularCompanies(): string[] {
-    return [...new Set(this.recentJobs.map((job) => job.company?.trim()).filter((value): value is string => Boolean(value)))].slice(0, 20);
   }
 
   get recentOpenings(): Job[] {

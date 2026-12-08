@@ -67,11 +67,6 @@
 </main>
 
 <ng-template #detailLoading>
-  <div *ngIf="loading; else expiredJob" class="portal-loading-state" role="status" aria-live="polite">
-    <span class="spinner-grow spinner-grow-sm" aria-hidden="true"></span>
-    <span class="visually-hidden">Loading...</span>
-    <strong>Loading job</strong>
-    <span>Loading the latest opportunity details</span>
-  </div>
+  <app-page-loader *ngIf="loading; else expiredJob"></app-page-loader>
   <ng-template #expiredJob><div class="detail-state"><p class="eyebrow">JOB NOT AVAILABLE</p><h1>This listing may have expired.</h1><a class="primary-link" routerLink="/">Back to jobs <span>→</span></a></div></ng-template>
 </ng-template>

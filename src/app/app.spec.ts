@@ -3,7 +3,6 @@ import { provideRouter } from '@angular/router';
 import { ChangeDetectorRef } from '@angular/core';
 import { By } from '@angular/platform-browser';
 import { HeaderComponent } from './components/header/header.component';
-import { LayoutComponent } from './components/layout/layout.component';
 import { App } from './app';
 import { routes } from './app.routes';
 
@@ -26,35 +25,8 @@ describe('App', () => {
     await fixture.whenStable();
     const compiled = fixture.nativeElement as HTMLElement;
     expect(compiled.querySelector('app-layout')).toBeTruthy();
-    expect(compiled.querySelector('.whatsapp-float-button')?.textContent).toContain('Join job group');
-  });
-
-  it('hides the WhatsApp button while scrolling down without showing a scroll-to-top arrow', async () => {
-    const fixture = TestBed.createComponent(App);
-    await fixture.whenStable();
-    const layoutElement = fixture.debugElement.query(By.directive(LayoutComponent));
-    const layout: LayoutComponent = layoutElement.componentInstance;
-    const scrollYDescriptor = Object.getOwnPropertyDescriptor(window, 'scrollY');
-
-    try {
-      Object.defineProperty(window, 'scrollY', { configurable: true, value: 0 });
-      layout.onWindowScroll();
-      expect(layout.showWhatsAppButton).toBe(true);
-
-      Object.defineProperty(window, 'scrollY', { configurable: true, value: 250 });
-      layout.onWindowScroll();
-      layoutElement.injector.get(ChangeDetectorRef).markForCheck();
-      fixture.detectChanges();
-      expect(layout.showWhatsAppButton).toBe(false);
-      expect((fixture.nativeElement as HTMLElement).querySelector('[aria-label="Scroll to top"]')).toBeNull();
-
-      Object.defineProperty(window, 'scrollY', { configurable: true, value: 150 });
-      layout.onWindowScroll();
-      expect(layout.showWhatsAppButton).toBe(true);
-    } finally {
-      if (scrollYDescriptor) Object.defineProperty(window, 'scrollY', scrollYDescriptor);
-      else Reflect.deleteProperty(window, 'scrollY');
-    }
+    expect(compiled.querySelector('.whatsapp-float-button')).toBeNull();
+    expect(compiled.querySelector('[aria-label="Scroll to top"]')).toBeNull();
   });
 
   it('includes every expanded menu link in the footer Quick links', async () => {

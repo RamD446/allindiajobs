@@ -37,6 +37,20 @@ describe('Home category routes', () => {
     await TestBed.configureTestingModule({ providers: [provideRouter(routes)] }).compileComponents();
   });
 
+  it('shows the banner and waiting text while the home page is loading', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = true;
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    const loading = harness.routeNativeElement?.querySelector('.portal-loading-state');
+    expect(loading?.querySelector('img')?.getAttribute('src'))
+      .toBe('assets/images/FreejobUpdates%20Logo%20Banner.png');
+    expect(loading?.textContent).toContain('Waiting...');
+    expect(loading?.querySelector('.spinner-grow')).toBeNull();
+  });
+
   it('updates all homepage sections when job status changes and keeps legacy jobs active', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
@@ -150,7 +164,7 @@ describe('Home category routes', () => {
     }
   });
 
-  it('places search and WhatsApp above Top 6 and the job listings', async () => {
+  it('places search and social links above Top 6 and the job listings', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -160,7 +174,15 @@ describe('Home category routes', () => {
 
     const column = harness.routeNativeElement!.querySelector('.jobs-column')!;
     expect([...column.children].map((element) => element.classList[0]))
-      .toEqual(['search-bar', 'whatsapp-follow-card', 'top-jobs-section', 'job-listings-card']);
+      .toEqual(['search-bar', 'home-social-links', 'top-jobs-section', 'job-listings-card']);
+    const whatsapp = column.querySelector<HTMLAnchorElement>('.whatsapp-follow-card')!;
+    expect(whatsapp.textContent?.trim()).toBe('Join job group');
+    expect(whatsapp.getAttribute('href')).toBe('https://whatsapp.com/channel/0029VbCLJWjCRs1nIKjUlh3p');
+    expect(whatsapp.querySelector('.bi-whatsapp')?.getAttribute('aria-hidden')).toBe('true');
+    const youtube = column.querySelector<HTMLAnchorElement>('.youtube-videos-link')!;
+    expect(youtube.textContent?.trim()).toBe('Watch job videos');
+    expect(youtube.getAttribute('href')).toBe('https://www.youtube.com/@TheIQPower03');
+    expect(youtube.querySelector('.bi-youtube')?.getAttribute('aria-hidden')).toBe('true');
   });
 
   it('shows the title and a view action in the job table', async () => {

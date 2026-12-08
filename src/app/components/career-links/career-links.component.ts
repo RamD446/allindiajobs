@@ -3,6 +3,7 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { onValue, ref } from 'firebase/database';
 import { db } from '../../../config/firebase.config';
+import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 
 interface CareerLink {
   id: string;
@@ -16,7 +17,7 @@ interface CareerLink {
 @Component({
   selector: 'app-career-links',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, PageLoaderComponent],
   templateUrl: './career-links.component.html',
   styleUrl: './career-links.component.css'
 })

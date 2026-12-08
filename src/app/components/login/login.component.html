@@ -27,7 +27,7 @@
       <span aria-live="polite">Page {{ page }} of {{ pageCount }}</span>
       <button class="secondary-button" type="button" [disabled]="page === pageCount" (click)="setPage(page + 1)">Next</button>
     </nav>
-    <ng-template #noJobs><div *ngIf="isLoading; else emptyJobs" class="portal-loading-state" role="status" aria-live="polite"><span class="spinner-grow spinner-grow-sm" aria-hidden="true"></span><span class="visually-hidden">Loading...</span><span>Loading jobs...</span></div><ng-template #emptyJobs><div class="state-panel">No jobs match this view.</div></ng-template></ng-template>
+    <ng-template #noJobs><app-page-loader *ngIf="isLoading; else emptyJobs"></app-page-loader><ng-template #emptyJobs><div class="state-panel">No jobs match this view.</div></ng-template></ng-template>
     </ng-container>
     <ng-template #careerLinksView>
       <ng-container *ngIf="activeTab === 'careerLinks'; else topJobsView">
@@ -136,4 +136,4 @@
     </form>
   </main>
 </ng-template>
-  <ng-template #authCheck><div class="portal-loading-state" role="status" aria-live="polite"><span class="spinner-grow spinner-grow-sm" aria-hidden="true"></span><span class="visually-hidden">Loading...</span><span>Checking sign-in...</span></div></ng-template>
+  <ng-template #authCheck><app-page-loader></app-page-loader></ng-template>

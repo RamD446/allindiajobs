@@ -4,7 +4,7 @@
 .browse-layout { align-items: start; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) 300px; }
 .jobs-column { min-width: 0; }
 
-.top-jobs-section { margin: 0 0 14px; }
+.top-jobs-section { background: #fff; border: 1px solid #dce5f4; border-radius: 10px; box-shadow: 0 4px 16px rgba(34, 55, 102, .06); margin: 0 0 14px; padding: 8px; }
 .top-jobs-grid { column-count: 3; column-gap: 6px; }
 .top-job-link { border: 1px solid transparent; border-radius: 8px; break-inside: avoid; display: block; margin-bottom: 6px; min-width: 0; padding: 8px 10px; text-decoration: none; }
 .top-job-tone-0 { background: #bfdbfe; border-color: #a4c7f5; }

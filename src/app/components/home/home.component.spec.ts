@@ -248,7 +248,7 @@ describe('Home category routes', () => {
     }
   });
 
-  it('binds company images and job icons in job cards', async () => {
+  it('shows a verified icon instead of company images or job icons in job cards', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = false;
@@ -260,10 +260,11 @@ describe('Home category routes', () => {
     harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
     harness.detectChanges();
     const cards = harness.routeNativeElement!.querySelectorAll('.job-card');
-    expect(cards[0].querySelector('app-company-image img')?.getAttribute('src'))
-      .toBe('https://example.test/logo.png');
-    expect(cards[1].querySelector('app-company-image i')?.classList.contains('bi-laptop')).toBe(true);
-    expect(cards[2].querySelector('app-company-image i')?.classList.contains('bi-globe')).toBe(true);
+    for (const card of cards) {
+      expect(card.querySelector('.job-card-icon')?.getAttribute('aria-hidden')).toBe('true');
+      expect(card.querySelector('.job-card-icon .bi-patch-check-fill')).not.toBeNull();
+      expect(card.querySelector('app-company-image')).toBeNull();
+    }
   });
 
   it('shows only Recent Walk-ins in the walk-in sidebar', async () => {
@@ -382,12 +383,17 @@ describe('Home category routes', () => {
     const cards = [...harness.routeNativeElement!.querySelectorAll<HTMLAnchorElement>('.top-job-link')];
     expect(cards).toHaveLength(6);
     cards.forEach((card, index) => {
-      expect(card.querySelector('strong')?.textContent?.trim()).toBe(`Featured job ${index + 1}`);
+      const title = (card.querySelector('.top-job-title-prefix')?.textContent || '')
+        + (card.querySelector('.top-job-title-last-word')?.textContent || '');
+      expect(title.trim()).toBe(`Featured job ${index + 1}`);
       expect(card.getAttribute('href')).toBe(`/job/featured-${index + 1}/featured-job-${index + 1}`);
     });
     expect(cards.map((card) => card.querySelector('.job-post-count')?.textContent?.trim()))
       .toEqual(['200 Posts', '1 Post', undefined, undefined, '50 Posts', '1000 Posts']);
     expect(cards[0].querySelector('.post-count .bi-fire')?.getAttribute('aria-hidden')).toBe('true');
+    expect(cards[0].querySelector('.top-job-title-last-word')?.parentElement)
+      .toBe(cards[0].querySelector('.job-post-count')?.parentElement);
+    expect(cards[0].textContent).toContain('Featured job 1 200 Posts');
   });
 
   it('shows available post counts alongside dates in the job list', async () => {

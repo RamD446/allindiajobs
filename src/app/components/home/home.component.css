@@ -6,7 +6,7 @@
 
 .top-jobs-section { margin: 0 0 14px; }
 .top-jobs-grid { column-count: 3; column-gap: 6px; }
-.top-job-link { border: 1px solid transparent; border-radius: 0; break-inside: avoid; display: block; margin-bottom: 6px; min-width: 0; padding: 8px 10px; text-decoration: none; }
+.top-job-link { border: 1px solid transparent; border-radius: 8px; break-inside: avoid; display: block; margin-bottom: 6px; min-width: 0; padding: 8px 10px; text-decoration: none; }
 .top-job-tone-0 { background: #bfdbfe; border-color: #a4c7f5; }
 .top-job-tone-1 { background: #bbf7d0; border-color: #97e4af; }
 .top-job-tone-2 { background: #fed7aa; border-color: #f3bc81; }
@@ -14,7 +14,10 @@
 .top-job-tone-4 { background: #fef08a; border-color: #e8d66d; }
 .top-job-tone-5 { background: #99f6e4; border-color: #7edfcf; }
 .top-job-link strong { color: #123c80; font-size: 13px; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.top-job-ending { align-items: baseline; display: inline-flex; max-width: 100%; vertical-align: baseline; }
+.top-job-title-last-word { min-width: 0; overflow-wrap: anywhere; }
 .top-job-link .job-post-count { color: #8d1c17; display: inline-block; font-size: 12px; margin-left: 6px; white-space: nowrap; }
+.top-job-ending .job-post-count { flex-shrink: 0; }
 .top-job-link:hover strong { text-decoration: underline; text-underline-offset: 2px; }
 
 .home-actions { align-items: center; display: flex; gap: 8px; margin: 0 auto 8px; max-width: 700px; }
@@ -52,12 +55,12 @@
 .job-company-name { color: #596986; font-size: 11px; font-weight: 650; margin: 0; overflow-wrap: anywhere; }
 .job-card .job-post-count { background: #eef4ff; border: 1px solid #d6e4f8; border-radius: 999px; color: #234f9b; font-size: 10px; font-weight: 700; line-height: 1.2; padding: 2px 7px; white-space: nowrap; }
 .job-card-title { margin: 1px 0 0; min-width: 0; }
-.job-title-link { -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #173c75; display: -webkit-box; font-size: 14px; font-weight: 700; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; text-decoration: none; }
+.job-title-link { -webkit-box-orient: vertical; -webkit-line-clamp: 2; color: #0000ff; display: -webkit-box; font-size: 14px; font-weight: 700; line-height: 1.2; overflow: hidden; overflow-wrap: anywhere; text-decoration: none; }
 .job-title-link:hover { color: #1d4ed8; text-decoration: underline; text-underline-offset: 3px; }
 .job-card-meta { align-items: center; display: flex; flex-wrap: wrap; gap: 3px 9px; margin-top: 3px; }
 .job-card-date { align-items: center; color: #596986; display: inline-flex; font-size: 10px; font-weight: 550; gap: 3px; line-height: 1.2; }
 .job-card-date i { color: #3159a8; font-size: 10px; }
-.job-card-actions { align-items: center; display: flex; flex: 0 0 auto; gap: 6px; }
+.job-card-actions { align-items: center; display: flex; flex: 0 0 auto; gap: 6px; margin-left: auto; }
 .job-view-link, .job-share-button { align-items: center; border: 1px solid #3159a8; border-radius: 7px; cursor: pointer; display: inline-flex; font: inherit; font-size: 11px; font-weight: 700; gap: 4px; justify-content: center; min-height: 30px; padding: 0 9px; text-decoration: none; transition: background-color .16s ease, color .16s ease; }
 .job-card-actions i { font-size: 12px; }
 .job-view-link { background: #3159a8; color: #fff; }
@@ -104,14 +107,13 @@
   .top-jobs-grid { display: grid; gap: 7px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .top-jobs-section { margin-bottom: 10px; }
   .top-job-link { font-size: 12px; line-height: 1.3; margin-bottom: 0; padding: 9px; }
-  .top-job-link strong { display: block; font-size: 12px; line-height: inherit; }
-  .top-job-link .job-post-count { display: block; font-size: 11px; line-height: inherit; margin: 4px 0 0; }
+  .top-job-link strong { font-size: 12px; line-height: inherit; }
+  .top-job-link .job-post-count { font-size: 11px; line-height: inherit; margin-left: 4px; }
   .job-listings-body { padding: 6px; }
   .job-card-list { gap: 5px; }
   .job-card { align-items: flex-start; gap: 6px; padding: 7px 8px; }
   .job-card-copy { flex-basis: 100%; }
   .job-card-icon { flex-basis: 26px; font-size: 13px; height: 26px; padding: 3px; width: 26px; }
-  .job-card-actions { flex-basis: calc(100% - 37px); justify-content: space-between; margin-left: 37px; }
   .job-view-link, .job-share-button { min-height: 28px; padding: 0 8px; }
   .job-card-meta { gap: 3px 8px; margin-top: 3px; }
   .pagination button { padding: 0 9px; }

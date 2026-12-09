@@ -6,7 +6,6 @@ import { get, onValue, ref } from 'firebase/database';
 import { combineLatest, Subscription } from 'rxjs';
 import { db } from '../../../config/firebase.config';
 import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
-import { CompanyImageComponent } from '../shared/company-image/company-image.component';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
@@ -19,7 +18,7 @@ import {
 @Component({
   selector: 'app-home',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, CompanyImageComponent, PageLoaderComponent, JobSidebarComponent],
+  imports: [CommonModule, FormsModule, RouterModule, AboutFreeJobCardComponent, PageLoaderComponent, JobSidebarComponent],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.css', '../shared/post-count.css']
 })
@@ -121,6 +120,12 @@ export class HomeComponent implements OnInit, OnDestroy {
   private updateTopJobs(): void {
     const jobsById = new Map(this.jobs.map((job) => [job.id, job]));
     this.topJobs = this.topJobIds.map((id) => jobsById.get(id)).filter((job): job is Job => Boolean(job));
+  }
+
+  topJobTitleParts(job: Job): { prefix: string; lastWord: string } {
+    const title = (job.title || '').trim() || 'Untitled opportunity';
+    const lastWordStart = title.search(/\S+$/);
+    return { prefix: title.slice(0, lastWordStart), lastWord: title.slice(lastWordStart) };
   }
 
   get listingHeading(): string {

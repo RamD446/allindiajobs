@@ -47,10 +47,19 @@ Internal footer links also scroll to the top, including links to the current pag
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
 controls, a View link to each job's details, and Copy job and Share actions.
+Create/Edit job supports an optional rich thumbnail: use the TipTap editor to
+format text and upload or paste images. Images are compressed before saving,
+with higher resolution retained for thumbnails. Larger images may be resized or
+converted to WebP; re-upload older images to improve
+their quality. The content appears on the first Image preview slide. Job details appear
+on the second slide, followed by the description and information. Spreadsheet exports
+split long thumbnail HTML across numbered Job thumbnail image columns; imports
+join these columns back together.
 Copy job copies the populated job fields to the clipboard, including the full
 notification as HTML. Search and
-job-type changes return to the first page. Export XLS continues to export all
-jobs, not just the visible page.
+job-type changes return to the first page. Job exports use XLSX to preserve
+image data and include all jobs, not just the visible page; imports accept XLS
+and XLSX files.
 Job status defaults to Active for new jobs and older records without a status.
 Inactive jobs remain editable in the dashboard but are hidden from homepage
 listings, sidebars, category searches, and Top 6 cards. Spreadsheet import and

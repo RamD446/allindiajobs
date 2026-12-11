@@ -203,4 +203,5 @@
   </div>
 
   <div #editorHost class="tiptap-editor" role="textbox" aria-multiline="true"></div>
+  <p *ngIf="imageError" class="image-error" role="alert">{{ imageError }}</p>
 </div>

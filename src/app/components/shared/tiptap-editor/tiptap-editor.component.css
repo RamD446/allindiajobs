@@ -56,6 +56,8 @@
   line-height: 1.45;
 }
 
+.image-error { color: #a33c29; font-size: 12px; margin: 0; padding: 0 0.7rem 0.6rem; }
+
 :host ::ng-deep .ProseMirror {
   outline: none;
   min-height: 118px;
@@ -93,6 +95,10 @@
   border-radius: 8px;
   display: block;
   margin: 0.4rem 0;
+}
+
+:host(.thumbnail-editor) ::ng-deep .ProseMirror img {
+  width: 100%;
 }
 
 @media (max-width: 768px) {

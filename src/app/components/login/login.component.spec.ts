@@ -6,6 +6,8 @@ import * as database from 'firebase/database';
 import * as XLSX from 'xlsx';
 import { Job, normalizeJobRecord } from '../../models/job.model';
 import { LoginComponent } from './login.component';
+import { TiptapEditorComponent } from '../shared/tiptap-editor/tiptap-editor.component';
+import { By } from '@angular/platform-browser';
 
 vi.mock('firebase/database', () => ({
   getDatabase: () => ({}),
@@ -94,6 +96,29 @@ describe('LoginComponent job editor', () => {
     return fixture;
   }
 
+  function stubImageProcessing(result: string, delayed = false): () => void {
+    let finish = () => {};
+    vi.stubGlobal('FileReader', class {
+      result = result;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      readAsDataURL(): void { this.onload?.(); }
+    });
+    vi.stubGlobal('Image', class {
+      width = 100;
+      height = 100;
+      onload: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      set src(_value: string) {
+        finish = () => this.onload?.();
+        if (!delayed) queueMicrotask(finish);
+      }
+    });
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: vi.fn() } as unknown as CanvasRenderingContext2D);
+    vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue(result);
+    return () => finish();
+  }
+
   it('navigates from each View link to the corresponding published job', async () => {
     const fixture = await createJobList(2);
     fixture.componentInstance.jobs[1].title = 'Developer & Analyst';
@@ -117,10 +142,10 @@ describe('LoginComponent job editor', () => {
     expect(fixture.nativeElement.querySelector('.admin-job-actions a')?.getAttribute('href')).toBe('/job/job-1/job');
   });
 
-  it('previews the selected job in a cover, description and groups of five information rows', async () => {
+  it('previews the thumbnail, job details, description and groups of five information rows', async () => {
     const fixture = await createJobList(2);
     Object.assign(fixture.componentInstance.jobs[1], {
-      companyImage: 'https://example.test/logo.png', totalPosts: 12, lastDateToApply: '2026-12-01',
+      companyImage: 'https://example.test/logo.png', jobThumbnailImage: 'data:image/png;base64,YWJj', totalPosts: 12, lastDateToApply: '2026-12-01',
       description: 'First line\nSecond line',
       fullInformationTableFormat: 'Location: Hyderabad\nSalary: 10:00\nType: Full time\nAge: 18\nExperience: Fresher\nQualification: Degree'
     });
@@ -131,17 +156,20 @@ describe('LoginComponent job editor', () => {
     trigger.click();
     fixture.detectChanges();
     const dialog = element.querySelector<HTMLElement>('[aria-labelledby="image-preview-title"]')!;
-    expect(dialog.textContent).toContain('Role 2');
-    expect(dialog.textContent).toContain('12');
-    expect(dialog.textContent).toContain('2026-12-01');
-    expect(dialog.querySelector('img[src="assets/images/FreejobUpdates%20Logo%20Banner.png"]')).toBeNull();
-    expect(dialog.querySelector('.preview-company-image img')?.getAttribute('src')).toBe('https://example.test/logo.png');
+    expect(dialog.querySelector('.preview-thumbnail-content img')?.getAttribute('src')).toBe('data:image/png;base64,YWJj');
+    expect(dialog.textContent).not.toContain('Role 2');
     expect(document.activeElement?.getAttribute('aria-label')).toBe('Close image preview');
 
     const next = () => {
       dialog.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')!.click();
       fixture.detectChanges();
     };
+    next();
+    expect(dialog.textContent).toContain('Role 2');
+    expect(dialog.textContent).toContain('Employer');
+    expect(dialog.textContent).toContain('12');
+    expect(dialog.textContent).toContain('2026-12-01');
+    expect(dialog.querySelector('.preview-company-image img')?.getAttribute('src')).toBe('https://example.test/logo.png');
     next();
     expect(dialog.textContent).toContain('First line');
     expect(dialog.textContent).toContain('Second line');
@@ -154,7 +182,7 @@ describe('LoginComponent job editor', () => {
     next();
     expect(dialog.querySelectorAll('.preview-rows > div')).toHaveLength(1);
     expect(dialog.textContent).toContain('Qualification');
-    expect(dialog.textContent).toContain('4 / 4');
+    expect(dialog.textContent).toContain('5 / 5');
     expect(dialog.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')?.disabled).toBe(true);
 
     document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
@@ -168,14 +196,115 @@ describe('LoginComponent job editor', () => {
     const element = fixture.nativeElement as HTMLElement;
     element.querySelector<HTMLButtonElement>('button[aria-label="Image preview Role 1"]')!.click();
     fixture.detectChanges();
+    expect(element.querySelector('.preview-slide')?.textContent).toContain('No thumbnail image provided.');
+    element.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')!.click();
+    fixture.detectChanges();
     expect(element.querySelector('.preview-slide')?.textContent).toContain('Not specified');
     element.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')!.click();
     fixture.detectChanges();
     expect(element.querySelector('.preview-slide')?.textContent).toContain('No description provided.');
-    expect(element.querySelector('.preview-navigation')?.textContent).toContain('2 / 2');
+    expect(element.querySelector('.preview-navigation')?.textContent).toContain('3 / 3');
     element.querySelector<HTMLButtonElement>('[aria-label="Close image preview"]')!.click();
     fixture.detectChanges();
     expect(element.querySelector('[aria-labelledby="image-preview-title"]')).toBeNull();
+  });
+
+  it('shows the walk-in dates on the second slide', async () => {
+    const fixture = await createJobList(1);
+    Object.assign(fixture.componentInstance.jobs[0], { jobType: 'Recent Walk-ins', walkInDate: '2026-12-01', walkInEndDate: '2026-12-02' });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector<HTMLButtonElement>('button[aria-label="Image preview Role 1"]')!.click();
+    fixture.detectChanges();
+    element.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.preview-slide')?.textContent).toContain('Walk-in date');
+    expect(element.querySelector('.preview-slide')?.textContent).toContain('2026-12-01');
+    expect(element.querySelector('.preview-slide')?.textContent).toContain('2026-12-02');
+  });
+
+  it('saves formatted thumbnail content and displays it on the first preview slide', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    component.draft.title = 'New role';
+    component.draft.company = 'Employer';
+    const image = 'data:image/png;base64,YWJj';
+    stubImageProcessing(image);
+    const thumbnail = fixture.nativeElement.querySelector('.thumbnail-field') as HTMLElement;
+    const input = thumbnail.querySelector('input[type="file"]') as HTMLInputElement;
+    const editor = fixture.debugElement.queryAll(By.directive(TiptapEditorComponent))[0].componentInstance as TiptapEditorComponent;
+    editor.editor!.commands.setContent('<p><strong>Important role</strong></p>', { emitUpdate: true });
+    Object.defineProperty(input, 'files', { value: [new File(['image'], 'job.png', { type: 'image/png' })] });
+    input.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => expect(component.draft.jobThumbnailImage).toContain(image));
+    fixture.detectChanges();
+    expect(thumbnail.querySelector('.tiptap-editor img')?.getAttribute('src')).toBe(image);
+
+    const save = vi.spyOn(database, 'set');
+    const html = component.draft.jobThumbnailImage;
+    await component.saveJob();
+    expect(save).toHaveBeenCalledWith(expect.anything(), expect.objectContaining({ jobThumbnailImage: html }));
+    component.startEdit(component.jobs[0]);
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(component.draft.jobThumbnailImage).toBe(html);
+    expect(fixture.nativeElement.querySelector('.thumbnail-field .tiptap-editor img')?.getAttribute('src')).toBe(image);
+    component.closeForm();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    fixture.nativeElement.querySelector('button[aria-label="Image preview New role"]').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.preview-thumbnail-content img')?.getAttribute('src')).toBe(image);
+    expect(fixture.nativeElement.querySelector('.preview-thumbnail-content strong')?.textContent).toBe('Important role');
+    fixture.nativeElement.querySelector('.preview-navigation button:last-child').click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.preview-thumbnail-content')).toBeNull();
+  });
+
+  it('pastes an image into the thumbnail editor', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    const image = 'data:image/jpeg;base64,YWJj';
+    const file = new File(['image'], 'paste.jpg', { type: 'image/jpeg' });
+    stubImageProcessing(image);
+    const paste = new Event('paste', { bubbles: true, cancelable: true });
+    Object.defineProperty(paste, 'clipboardData', { value: { items: [{ type: 'image/jpeg', getAsFile: () => file }], files: [file], types: ['Files'], getData: () => '' } });
+    fixture.nativeElement.querySelector('.thumbnail-field .ProseMirror').dispatchEvent(paste);
+    await vi.waitFor(() => expect(component.draft.jobThumbnailImage).toContain(image));
+    fixture.detectChanges();
+    expect(paste.defaultPrevented).toBe(true);
+  });
+
+  it('reports thumbnail processing failures and ignores results after the form is closed', async () => {
+    const fixture = await createEditor();
+    const component = fixture.componentInstance;
+    const finish = stubImageProcessing('data:image/png;base64,YWJj', true);
+    const input = fixture.nativeElement.querySelector('.thumbnail-field input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(input, 'files', { value: [new File(['bad'], 'bad.png', { type: 'image/png' })] });
+    input.dispatchEvent(new Event('change'));
+    fixture.detectChanges();
+    expect(component.thumbnailLoading).toBe(true);
+    expect(fixture.nativeElement.querySelector('.editor-footer button[type="submit"]').disabled).toBe(true);
+    component.closeForm();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    component.startCreate();
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    finish();
+    await fixture.whenStable();
+    expect(component.draft.jobThumbnailImage).toBe('');
+    fixture.detectChanges();
+    const secondInput = fixture.nativeElement.querySelector('.thumbnail-field input[type="file"]') as HTMLInputElement;
+    Object.defineProperty(secondInput, 'files', { value: [new File(['bad'], 'bad.txt', { type: 'text/plain' })] });
+    secondInput.dispatchEvent(new Event('change'));
+    await vi.waitFor(() => {
+      fixture.detectChanges();
+      expect(fixture.nativeElement.querySelector('.thumbnail-field .image-error')?.textContent).toContain('Choose an image file');
+    });
   });
 
   it('copies the selected job details including the full notification HTML', async () => {
@@ -605,9 +734,10 @@ describe('LoginComponent job editor', () => {
     const fixture = await createEditor();
     fixture.componentInstance.jobs = [{
       id: 'walk-in', title: 'Recent walk-in role', company: 'Employer',
-      jobType: 'Recent Walk-ins', status: 'Inactive', description: '', createdDate: '', walkInDate: '2026-12-01', walkInEndDate: '2026-12-02'
+      jobType: 'Recent Walk-ins', status: 'Inactive', description: '', createdDate: '', walkInDate: '2026-12-01', walkInEndDate: '2026-12-02', jobThumbnailImage: 'data:image/png;base64,YWJj'
     } satisfies Job];
     const sheet = vi.spyOn(XLSX.utils, 'json_to_sheet');
+    const write = vi.spyOn(XLSX, 'writeFile');
 
     fixture.componentInstance.exportJobs();
 
@@ -616,17 +746,39 @@ describe('LoginComponent job editor', () => {
     expect(rows[0]).toMatchObject({ 'Job type': 'Recent Walk-ins', 'Job status': 'Inactive', 'Walk-in date': '2026-12-01', 'Walk-in end date': '2026-12-02' });
     expect(headers).toContain('Walk-in end date');
     expect(headers).toContain('Job status');
+    expect(headers).toContain('Job thumbnail image');
+    expect(rows[0]['Job thumbnail image']).toBe('data:image/png;base64,YWJj');
+    expect(write).toHaveBeenCalledWith(expect.anything(), expect.stringMatching(/\.xlsx$/), { bookType: 'xlsx' });
     expect(rows[0]).not.toHaveProperty('Sector');
     expect(rows[0]).not.toHaveProperty('Private hiring type');
     expect(headers).not.toContain('Sector');
     expect(headers).not.toContain('Private hiring type');
   });
 
+  it('round-trips long thumbnail HTML across spreadsheet columns without splitting emoji', async () => {
+    const fixture = await createEditor();
+    const html = '<p>' + 'a'.repeat(32763) + '\uD83D\uDE00' + 'x'.repeat(32767 * 9) + '</p>';
+    fixture.componentInstance.jobs = [{
+      id: 'job', title: 'Role', company: 'Employer', description: '', createdDate: '', jobThumbnailImage: html
+    }];
+    const sheet = vi.spyOn(XLSX.utils, 'json_to_sheet');
+    fixture.componentInstance.exportJobs();
+    const row = (sheet.mock.calls[0][0] as Array<Record<string, string>>)[0];
+    const chunks = Object.entries(row).filter(([key]) => key.startsWith('Job thumbnail image'));
+    expect(chunks.length).toBeGreaterThan(10);
+    expect(chunks.every(([, value]) => value.length <= 32767 && !/[\uD800-\uDBFF]$/.test(value))).toBe(true);
+    vi.spyOn(XLSX.utils, 'sheet_to_json').mockReturnValue([row] as never);
+    const add = vi.spyOn(database, 'push');
+    const event = { target: { files: [{ arrayBuffer: async () => new ArrayBuffer(0) }], value: 'jobs.xlsx' } } as unknown as Event;
+    await fixture.componentInstance.importJobs(event);
+    expect(add.mock.calls[0][1]).toMatchObject({ jobThumbnailImage: html });
+  });
+
   it('imports legacy classification columns into the single job type field', async () => {
     const fixture = await createEditor();
     const row = {
       'Job title': 'Walk-in role', Company: 'Employer', 'Job type': 'IT Jobs',
-      Sector: 'Private', 'Private hiring type': 'Walk-in', 'Walk-in date': '2026-12-01', 'Walk-in end date': '2026-12-02', 'Job status': 'inactive'
+      Sector: 'Private', 'Private hiring type': 'Walk-in', 'Walk-in date': '2026-12-01', 'Walk-in end date': '2026-12-02', 'Job status': 'inactive', 'Job thumbnail image': 'data:image/png;base64,YWJj'
     };
     vi.spyOn(XLSX.utils, 'sheet_to_json').mockReturnValue([row] as never);
     const add = vi.spyOn(database, 'push');
@@ -642,6 +794,7 @@ describe('LoginComponent job editor', () => {
     expect(add).toHaveBeenCalled();
     const saved = add.mock.calls[0][1] as Record<string, unknown>;
     expect(saved).toMatchObject({ jobType: 'Recent Walk-ins', status: 'Inactive', walkInDate: '2026-12-01', walkInEndDate: '2026-12-02' });
+    expect(saved['jobThumbnailImage']).toBe('data:image/png;base64,YWJj');
     expect(saved).not.toHaveProperty('sector');
     expect(saved).not.toHaveProperty('privateJobType');
     expect(saved).not.toHaveProperty('walkInDrive');

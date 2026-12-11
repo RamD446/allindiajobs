@@ -15,6 +15,7 @@ export interface Job {
   title: string;
   company: string;
   companyImage?: string;
+  jobThumbnailImage?: string;
   jobIcon?: string;
   jobType?: JobType;
   status?: JobStatus;

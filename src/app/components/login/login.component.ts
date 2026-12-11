@@ -26,6 +26,22 @@ interface CareerLink {
 
 const DEFAULT_CREATED_BY = 'Freejobinfoartmation -team';
 const CAREER_COLUMNS = ['Company Name', 'Official URL', 'Sector', 'Government Type', 'State'] as const;
+const EXCEL_CELL_LIMIT = 32767;
+
+function thumbnailChunks(value: string): string[] {
+  const chunks: string[] = [];
+  for (let start = 0; start < value.length;) {
+    let end = Math.min(start + EXCEL_CELL_LIMIT, value.length);
+    if (end < value.length && /[\uD800-\uDBFF]/.test(value[end - 1])) end--;
+    chunks.push(value.slice(start, end));
+    start = end;
+  }
+  return chunks;
+}
+
+function thumbnailColumn(index: number): string {
+  return index === 0 ? 'Job thumbnail image' : `Job thumbnail image ${index + 1}`;
+}
 
 const JOB_ICONS = [
   ['bi-bank', 'Bank'], ['bi-mortarboard-fill', 'Education'], ['bi-people-fill', 'People'], ['bi-globe', 'Global'],
@@ -34,7 +50,7 @@ const JOB_ICONS = [
 
 function emptyDraft(): Job {
   return {
-    id: '', title: '', company: '', companyImage: '',
+    id: '', title: '', company: '', companyImage: '', jobThumbnailImage: '',
     jobType: 'Current Openings', status: 'Active', experience: '', totalPosts: null, fullInformationTableFormat: '',
     fullJobInformation: '', walkInDate: '', walkInEndDate: '', lastDateToApply: '', description: '',
     companyOfficialUrl: '', otherLink: '', applyPdfLink: '', youtubeUrl: '', createdBy: DEFAULT_CREATED_BY, createdDate: ''
@@ -82,6 +98,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   readonly pageSize = 50;
   readonly jobLink = getJobLink;
   draft = emptyDraft();
+  thumbnailLoading = false;
   titleError = false;
   jobIconError = false;
   editingId: string | null = null;
@@ -112,6 +129,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loadTopJobs();
       }
       else {
+        this.thumbnailLoading = false;
         this.closeImagePreview();
         this.stopJobs?.();
         this.stopCareers?.();
@@ -125,6 +143,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.thumbnailLoading = false;
     this.stopAuth?.();
     this.stopJobs?.();
     this.stopCareers?.();
@@ -173,7 +192,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   get previewSlideCount(): number {
-    return 2 + this.previewRows.length;
+    return 3 + this.previewRows.length;
   }
 
   trapPreviewFocus(event: KeyboardEvent): void {
@@ -203,7 +222,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.shareMessage = '';
     const fields: Array<[string, string | number | null | undefined]> = [
       ['Job ID', job.id], ['Job title', job.title], ['Company', job.company],
-      ['Company image URL', job.companyImage], ['Job icon', job.jobIcon],
+      ['Company image URL', job.companyImage], ['Job thumbnail image', job.jobThumbnailImage], ['Job icon', job.jobIcon],
       ['Job type', job.jobType], ['Job status', job.status], ['Experience', job.experience],
       ['Total Posts', job.totalPosts], ['Walk-in date', job.walkInDate],
       ['Walk-in end date', job.walkInEndDate], ['Last date to apply', job.lastDateToApply],
@@ -285,6 +304,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   async logout(): Promise<void> {
     await signOut(auth);
+    this.thumbnailLoading = false;
     this.closeImagePreview();
     this.formOpen = false;
     this.editingId = null;
@@ -526,6 +546,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   startCreate(): void {
+    this.thumbnailLoading = false;
     this.draft = emptyDraft();
     this.titleError = false;
     this.jobIconError = false;
@@ -535,7 +556,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   startEdit(job: Job): void {
+    this.thumbnailLoading = false;
     const editableJob = normalizeJobRecord(job.id, job);
+    if (/^data:image\/(?:png|jpeg);base64,[a-z0-9+/]+={0,2}$/i.test(editableJob.jobThumbnailImage || '')) {
+      editableJob.jobThumbnailImage = `<img src="${editableJob.jobThumbnailImage}">`;
+    }
     this.draft = {
       ...emptyDraft(), ...editableJob,
       companyImage: job.companyImage || '',
@@ -560,6 +585,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   closeForm(): void {
     if (this.saving) return;
+    this.thumbnailLoading = false;
     this.formOpen = false;
     this.editingId = null;
   }
@@ -573,7 +599,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   async saveJob(): Promise<void> {
-    if (this.saving) return;
+    if (this.saving || this.thumbnailLoading) return;
     if (!this.draft.title.trim()) {
       this.titleError = true;
       return;
@@ -682,8 +708,11 @@ export class LoginComponent implements OnInit, OnDestroy {
   }
 
   exportJobs(): void {
+    let maxThumbnailChunks = 1;
     const rows = this.jobs.map((job) => {
       const jobType = normalizeJobType(job);
+      const chunks = thumbnailChunks(job.jobThumbnailImage || '');
+      maxThumbnailChunks = Math.max(maxThumbnailChunks, chunks.length);
       return {
         'Job title': job.title || '', Company: job.company || '',
         'Job type': jobType, 'Job status': job.status || 'Active', 'Last date to apply': jobType === 'Current Openings' ? job.lastDateToApply || '' : '',
@@ -691,7 +720,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         'Walk-in date': jobType === 'Recent Walk-ins' ? job.walkInDate || '' : '',
         'Walk-in end date': jobType === 'Recent Walk-ins' ? job.walkInEndDate || '' : '',
         'Experience type': job.experience || '',
-        'Company image URL': job.companyImage || '', 'Official URL': job.companyOfficialUrl || '',
+        'Company image URL': job.companyImage || '', ...Object.fromEntries(chunks.map((chunk, index) => [thumbnailColumn(index), chunk])), 'Official URL': job.companyOfficialUrl || '',
         'Apply URL': job.otherLink || '', 'PDF URL': job.applyPdfLink || '', 'YouTube URL': job.youtubeUrl || '', 'Created by': job.createdBy || '',
         'Job icon': job.jobIcon || '', Description: job.description || '',
         'Job information rows': job.fullInformationTableFormat || '', 'Full notification': job.fullJobInformation || ''
@@ -700,11 +729,11 @@ export class LoginComponent implements OnInit, OnDestroy {
     const workbook = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(workbook, XLSX.utils.json_to_sheet(rows, { header: [
       'Job title', 'Company', 'Job type', 'Job status', 'Last date to apply',
-      'Walk-in date', 'Walk-in end date', 'Experience type', 'Company image URL', 'Official URL', 'Apply URL',
+      'Walk-in date', 'Walk-in end date', 'Experience type', 'Company image URL', ...Array.from({ length: maxThumbnailChunks }, (_, index) => thumbnailColumn(index)), 'Official URL', 'Apply URL',
       'PDF URL', 'YouTube URL', 'Created by', 'Total posts', 'Job icon', 'Description', 'Job information rows',
       'Full notification'
     ] }), 'Jobs');
-    XLSX.writeFile(workbook, `freejob-jobs-${new Date().toISOString().slice(0, 10)}.xls`, { bookType: 'xls' });
+    XLSX.writeFile(workbook, `freejob-jobs-${new Date().toISOString().slice(0, 10)}.xlsx`, { bookType: 'xlsx' });
   }
 
   async importJobs(event: Event): Promise<void> {
@@ -748,9 +777,15 @@ export class LoginComponent implements OnInit, OnDestroy {
         if (youtubeUrl && !youtubeEmbedUrl(youtubeUrl)) {
           throw new Error(`Invalid YouTube video URL for job: ${title}`);
         }
+        const thumbnailParts = Object.entries(row)
+          .map(([key, value]) => ({ key: this.normalizeExcelHeader(key), value: String(value ?? '') }))
+          .filter(({ key }) => /^jobthumbnailimage[0-9]+$/.test(key))
+          .sort((a, b) => Number(a.key.slice(17)) - Number(b.key.slice(17)));
+        const jobThumbnailImage = this.excelValue(row, ['Job thumbnail image', 'jobThumbnailImage']) + thumbnailParts.map(({ value }) => value).join('');
         await push(ref(db, 'jobs'), {
           youtubeUrl,
           title, company, companyImage: this.excelValue(row, ['Company image URL', 'CompanyImageHtml', 'CompanyImage']),
+          jobThumbnailImage,
           jobIcon: this.excelValue(row, ['Job icon', 'JobIcon']), jobType, status: status === 'inactive' ? 'Inactive' : 'Active',
           totalPosts: Number.isInteger(totalPosts) && totalPosts > 0 ? totalPosts : null,
           experience: this.excelValue(row, ['Experience type', 'Experience']), description: this.excelValue(row, ['Description', 'JobDescription']),

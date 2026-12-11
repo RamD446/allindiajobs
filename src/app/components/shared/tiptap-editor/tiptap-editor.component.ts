@@ -1,4 +1,4 @@
-import { AfterViewInit, Component, ElementRef, forwardRef, Input, OnDestroy, ViewChild } from '@angular/core';
+import { AfterViewInit, ChangeDetectorRef, Component, ElementRef, EventEmitter, forwardRef, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { ControlValueAccessor, FormsModule, NG_VALUE_ACCESSOR } from '@angular/forms';
 import { Editor, Extension } from '@tiptap/core';
@@ -9,6 +9,7 @@ import Link from '@tiptap/extension-link';
 import Image from '@tiptap/extension-image';
 import TextAlign from '@tiptap/extension-text-align';
 import { TextStyle } from '@tiptap/extension-text-style';
+import { compressImageFile } from '../../../utils/image-file';
 
 const TextStyleAttributes = Extension.create({
   name: 'textStyleAttributes',
@@ -73,6 +74,8 @@ const TextStyleAttributes = Extension.create({
 })
 export class TiptapEditorComponent implements ControlValueAccessor, AfterViewInit, OnDestroy {
   @Input() placeholder = 'Type here...';
+  @Input() highQualityImages = false;
+  @Output() imageProcessingChange = new EventEmitter<boolean>();
 
   @ViewChild('editorHost', { static: true }) editorHost!: ElementRef<HTMLDivElement>;
   @ViewChild('imageFileInput') imageFileInput!: ElementRef<HTMLInputElement>;
@@ -82,6 +85,8 @@ export class TiptapEditorComponent implements ControlValueAccessor, AfterViewIni
   selectedFontSize = '16px';
   selectedTextColor = '';
   selectedHighlightColor = '';
+  imageError = '';
+  private pendingImages = 0;
   readonly fontSizes = ['12px', '14px', '16px', '18px', '20px', '24px', '28px'];
   readonly textColors = [
     { label: 'Text color', value: '' },
@@ -102,6 +107,8 @@ export class TiptapEditorComponent implements ControlValueAccessor, AfterViewIni
   private onChange: (value: string) => void = () => {};
   private onTouched: () => void = () => {};
 
+  constructor(private cdr: ChangeDetectorRef) {}
+
   ngAfterViewInit(): void {
     this.editor = new Editor({
       element: this.editorHost.nativeElement,
@@ -113,7 +120,7 @@ export class TiptapEditorComponent implements ControlValueAccessor, AfterViewIni
           openOnClick: true,
           defaultProtocol: 'https'
         }),
-        Image,
+        Image.configure({ allowBase64: true }),
         TextStyle,
         TextStyleAttributes,
         TextAlign.configure({
@@ -271,72 +278,24 @@ export class TiptapEditorComponent implements ControlValueAccessor, AfterViewIni
   }
 
   private insertImageFromFile(file: File): void {
-    this.compressImageFile(file).then((base64) => {
+    this.imageError = '';
+    this.pendingImages++;
+    this.imageProcessingChange.emit(true);
+    const options = this.highQualityImages ? {
+      maxDataLength: 4 * 1024 * 1024, maxDimension: 1920,
+      initialQuality: 0.9, minimumQuality: 0.7
+    } : undefined;
+    compressImageFile(file, options).then((base64) => {
       this.editor?.chain().focus().setImage({ src: base64 }).run();
+    }).catch((error: unknown) => {
+      if (!this.editor) return;
+      this.imageError = error instanceof Error ? error.message : 'Unable to add the image.';
+      this.cdr.markForCheck();
+    }).finally(() => {
+      this.pendingImages--;
+      if (this.editor && this.pendingImages === 0) this.imageProcessingChange.emit(false);
     });
   }
-
-  // Downscales/compresses the image so the embedded base64 stays under MAX_IMAGE_BASE64_BYTES.
-  private static readonly MAX_IMAGE_BASE64_BYTES = 20 * 1024;
-
-  private compressImageFile(file: File, maxDimension = 1000): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onerror = () => reject(reader.error);
-      reader.onload = () => {
-        const rawBase64 = reader.result as string;
-        const img = new window.Image();
-        img.onerror = () => resolve(rawBase64);
-        img.onload = () => {
-          const canvas = document.createElement('canvas');
-          const ctx = canvas.getContext('2d');
-          if (!ctx) {
-            resolve(rawBase64);
-            return;
-          }
-
-          const isPng = file.type === 'image/png';
-          const mimeType = isPng ? 'image/png' : 'image/jpeg';
-          let width = img.width;
-          let height = img.height;
-
-          if (Math.max(width, height) > maxDimension) {
-            const scale = maxDimension / Math.max(width, height);
-            width = Math.round(width * scale);
-            height = Math.round(height * scale);
-          }
-
-          let quality = 0.75;
-          let result = rawBase64;
-
-          // Shrink quality first, then dimensions, until the output fits within the size budget.
-          for (let attempt = 0; attempt < 12; attempt++) {
-            canvas.width = width;
-            canvas.height = height;
-            ctx.clearRect(0, 0, width, height);
-            ctx.drawImage(img, 0, 0, width, height);
-            result = canvas.toDataURL(mimeType, quality);
-
-            if (result.length <= TiptapEditorComponent.MAX_IMAGE_BASE64_BYTES) {
-              break;
-            }
-
-            if (quality > 0.35) {
-              quality -= 0.1;
-            } else {
-              width = Math.round(width * 0.8);
-              height = Math.round(height * 0.8);
-            }
-          }
-
-          resolve(result);
-        };
-        img.src = rawBase64;
-      };
-      reader.readAsDataURL(file);
-    });
-  }
-
 
   undo(): void {
     this.editor?.chain().focus().undo().run();

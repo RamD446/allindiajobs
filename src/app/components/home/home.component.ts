@@ -10,6 +10,7 @@ import { PageLoaderComponent } from '../shared/page-loader/page-loader.component
 import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
 import { shareJobMessage } from '../../utils/job-share';
+import { jobPlainText } from '../../utils/job-information';
 import {
   CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, getJobLink, getJobTypeForLegacyCategory,
   JOB_FILTER_CATEGORIES, Job, JobFilterCategory, normalizeJobRecord
@@ -35,6 +36,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   page = 1;
   readonly pageSize = 30;
   readonly jobLink = getJobLink;
+  readonly jobPlainText = jobPlainText;
   readonly formatWalkInDate = formatWalkInDate;
   readonly shareMessages: Record<string, string> = {};
   private stopJobs: (() => void) | null = null;

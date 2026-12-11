@@ -21,12 +21,21 @@ describe('Header category menu', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('uses the supplied banner as the home link', () => {
+  it('shows the menu before the text brand and opens the category drawer', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
     fixture.detectChanges();
-    const link: HTMLAnchorElement = fixture.nativeElement.querySelector('.brand');
+    const element = fixture.nativeElement as HTMLElement;
+    const link = element.querySelector<HTMLAnchorElement>('.brand')!;
+    const button = element.querySelector<HTMLButtonElement>('.header-menu-button')!;
     expect(link.getAttribute('aria-label')).toBe('Free Job Updates home');
-    expect(link.querySelector('img')?.getAttribute('src')).toBe('assets/images/FreejobUpdates%20Logo%20Banner.png');
+    expect(link.querySelector('.brand-name')?.textContent?.trim()).toBe('FreejobUpdates');
+    expect(link.querySelector('.brand-subtitle')?.textContent?.trim()).toBe('Latest Jobs. Free Alerts. Better Careers.');
+    expect(link.querySelector('img')).toBeNull();
+    expect(button.nextElementSibling).toBe(link);
+    button.click();
+    fixture.detectChanges();
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(element.querySelector('.category-drawer')?.classList.contains('open')).toBe(true);
   });
 
   it('does not show a header search control', () => {

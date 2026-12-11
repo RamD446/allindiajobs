@@ -39,7 +39,7 @@ describe('Home category routes', () => {
     await TestBed.configureTestingModule({ providers: [provideRouter(routes)] }).compileComponents();
   });
 
-  it('shows the banner and finding jobs text while the home page is loading', async () => {
+  it('shows the spinner and finding jobs text without an image while loading', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = true;
@@ -47,8 +47,7 @@ describe('Home category routes', () => {
     harness.detectChanges();
 
     const loading = harness.routeNativeElement?.querySelector('.portal-loading-state');
-    expect(loading?.querySelector('img')?.getAttribute('src'))
-      .toBe('assets/images/FreejobUpdates%20Logo%20Banner.png');
+    expect(loading?.querySelector('img')).toBeNull();
     expect(loading?.textContent).toContain('Finding jobs...');
     expect(loading?.querySelector('.loading-icon')?.getAttribute('aria-hidden')).toBe('true');
     expect(loading?.querySelector('.loading-spinner')?.getAttribute('aria-hidden')).toBe('true');
@@ -178,6 +177,7 @@ describe('Home category routes', () => {
     harness.detectChanges();
 
     const column = harness.routeNativeElement!.querySelector('.jobs-column')!;
+    expect(column.querySelector('.top-jobs-heading')?.textContent?.trim()).toBe('Featured opportunities');
     expect([...column.children].map((element) => element.classList[0]))
       .toEqual(['home-actions', 'top-jobs-section', 'job-listings-card']);
     expect([...column.querySelector('.home-actions')!.children].map((element) => element.classList[0]))
@@ -224,6 +224,23 @@ describe('Home category routes', () => {
     expect(secondJob?.querySelector('.job-company-name')?.textContent?.trim()).toBe(careerJob.company);
     expect(secondJob?.textContent).not.toContain(careerJob.jobType);
     expect(secondJob?.textContent).not.toContain(careerJob.experience);
+  });
+
+  it('shows the job description as plain text and omits empty descriptions', async () => {
+    const harness = await RouterTestingHarness.create();
+    const component = await harness.navigateByUrl('/', HomeComponent);
+    component.loading = false;
+    component.jobs = [
+      { ...currentJob, description: '<p>Join our <strong>team</strong> &amp; grow.</p>' },
+      { ...careerJob, description: '<p>&nbsp;</p>' }
+    ];
+    harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
+    harness.detectChanges();
+
+    const cards = harness.routeNativeElement!.querySelectorAll('.job-card');
+    expect(cards[0].querySelector('.job-card-description')?.textContent?.trim()).toBe('Join our  team  & grow.');
+    expect(cards[0].querySelector('.job-card-description strong')).toBeNull();
+    expect(cards[1].querySelector('.job-card-description')).toBeNull();
   });
 
   it('shares each job using its canonical details link', async () => {

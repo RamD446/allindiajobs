@@ -10,6 +10,7 @@ import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { youtubeEmbedUrl } from '../../utils/youtube';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
+import { jobInformationRows, jobPlainText } from '../../utils/job-information';
 
 @Component({
   selector: 'app-job-full-information',
@@ -107,17 +108,7 @@ export class JobFullInformation implements OnInit, OnDestroy {
   }
 
   get detailRows(): Array<[string, string]> {
-    if (!this.job) return [];
-    const rows: Array<[string, string]> = [];
-    for (const line of this.plainText(this.job.fullInformationTableFormat || '').split('\n')) {
-      const divider = line.indexOf(':');
-      if (divider > 0) {
-        const label = line.slice(0, divider).trim();
-        const value = line.slice(divider + 1).trim();
-        if (label && value) rows.push([label, value]);
-      }
-    }
-    return rows;
+    return jobInformationRows(this.job?.fullInformationTableFormat || '');
   }
 
   get descriptionText(): string {
@@ -142,7 +133,7 @@ export class JobFullInformation implements OnInit, OnDestroy {
   }
 
   plainText(value: string): string {
-    return (value || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|li|div|h[1-6])>/gi, '\n').replace(/<[^>]*>/g, ' ').replace(/&nbsp;/gi, ' ').replace(/&amp;/gi, '&').replace(/&lt;/gi, '<').replace(/&gt;/gi, '>').trim();
+    return jobPlainText(value);
   }
 
   displayDate(value?: string): string {

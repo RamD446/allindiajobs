@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, ElementRef, HostListener, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
@@ -13,6 +13,7 @@ import { PageLoaderComponent } from '../shared/page-loader/page-loader.component
 import { youtubeEmbedUrl } from '../../utils/youtube';
 import { shareJobMessage } from '../../utils/job-share';
 import { validWalkInRange } from '../../utils/walk-in-date';
+import { jobInformationRows, jobPlainText } from '../../utils/job-information';
 
 interface CareerLink {
   id: string;
@@ -66,6 +67,14 @@ export class LoginComponent implements OnInit, OnDestroy {
   savingCareer = false;
   importingCareers = false;
   pendingDeleteJob: Job | null = null;
+  previewJob: Job | null = null;
+  previewIndex = 0;
+  previewDescription = '';
+  previewRows: Array<Array<[string, string]>> = [];
+  private previewTrigger: HTMLElement | null = null;
+  @ViewChild('previewClose') set previewClose(button: ElementRef<HTMLButtonElement> | undefined) {
+    button?.nativeElement.focus();
+  }
   deleting = false;
   search = '';
   filter = 'All job types';
@@ -103,6 +112,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loadTopJobs();
       }
       else {
+        this.closeImagePreview();
         this.stopJobs?.();
         this.stopCareers?.();
         this.stopTopJobs?.();
@@ -142,6 +152,44 @@ export class LoginComponent implements OnInit, OnDestroy {
   setPage(page: number): void {
     this.page = Math.min(Math.max(1, page), this.pageCount);
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  openImagePreview(job: Job, event: Event): void {
+    this.previewTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.previewJob = job;
+    this.previewIndex = 0;
+    this.previewDescription = jobPlainText(job.description || '');
+    const rows = jobInformationRows(job.fullInformationTableFormat || '');
+    this.previewRows = [];
+    for (let index = 0; index < rows.length; index += 5) {
+      this.previewRows.push(rows.slice(index, index + 5));
+    }
+  }
+
+  closeImagePreview(): void {
+    this.previewJob = null;
+    this.previewTrigger?.focus();
+    this.previewTrigger = null;
+  }
+
+  get previewSlideCount(): number {
+    return 2 + this.previewRows.length;
+  }
+
+  trapPreviewFocus(event: KeyboardEvent): void {
+    if (event.key !== 'Tab') return;
+    const dialog = event.currentTarget;
+    if (!(dialog instanceof HTMLElement)) return;
+    const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button:not(:disabled), [tabindex="0"]'));
+    const first = controls[0];
+    const last = controls[controls.length - 1];
+    if (event.shiftKey && document.activeElement === first) {
+      event.preventDefault();
+      last?.focus();
+    } else if (!event.shiftKey && document.activeElement === last) {
+      event.preventDefault();
+      first?.focus();
+    }
   }
 
   async shareJob(job: Job): Promise<void> {
@@ -237,6 +285,7 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   async logout(): Promise<void> {
     await signOut(auth);
+    this.closeImagePreview();
     this.formOpen = false;
     this.editingId = null;
     this.careerFormOpen = false;
@@ -517,7 +566,8 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
-    if (this.pendingDeleteJob) this.cancelDelete();
+    if (this.previewJob) this.closeImagePreview();
+    else if (this.pendingDeleteJob) this.cancelDelete();
     else if (this.careerFormOpen) this.closeCareerForm();
     else this.closeForm();
   }

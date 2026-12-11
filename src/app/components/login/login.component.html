@@ -19,7 +19,7 @@
         <div class="admin-job-badge" aria-hidden="true"><app-company-image [image]="job.companyImage" [company]="job.company" [icon]="job.jobIcon"></app-company-image></div>
         <div class="admin-job-info"><strong>{{ job.title }}</strong><span>{{ job.company }} <i></i> {{ job.jobType || 'Opportunity' }} <i></i> {{ job.status || 'Active' }}</span></div>
         <time>{{ job.createdDate | date:'dd MMM yyyy' }}</time>
-        <div class="admin-job-actions"><a class="text-action" [routerLink]="jobLink(job)" [attr.aria-label]="'View ' + job.title">View</a><button class="text-action" type="button" [attr.aria-label]="'Copy job ' + job.title" (click)="copyJob(job)">Copy job</button><button class="text-action" type="button" [attr.aria-label]="'Share ' + job.title" (click)="shareJob(job)">Share</button><button class="text-action" type="button" (click)="startEdit(job)">Edit</button><button class="text-action danger-action" type="button" (click)="requestDelete(job)">Delete</button></div>
+        <div class="admin-job-actions"><a class="text-action" [routerLink]="jobLink(job)" [attr.aria-label]="'View ' + job.title">View</a><button class="text-action" type="button" [attr.aria-label]="'Image preview ' + job.title" (click)="openImagePreview(job, $event)">Image preview</button><button class="text-action" type="button" [attr.aria-label]="'Copy job ' + job.title" (click)="copyJob(job)">Copy job</button><button class="text-action" type="button" [attr.aria-label]="'Share ' + job.title" (click)="shareJob(job)">Share</button><button class="text-action" type="button" (click)="startEdit(job)">Edit</button><button class="text-action danger-action" type="button" (click)="requestDelete(job)">Delete</button></div>
       </article>
     </div>
     <nav *ngIf="!isLoading && pageCount > 1" class="admin-pagination" aria-label="Published job pages">
@@ -52,6 +52,37 @@
       <ng-template #emptyTopJobs><div class="state-panel">No featured jobs selected.</div></ng-template>
     </ng-template>
   </section>
+
+  <div *ngIf="previewJob as job" class="job-modal-layer">
+    <div class="modal-backdrop fade show job-modal-backdrop" (click)="closeImagePreview()"></div>
+    <div class="modal fade show d-block job-modal image-preview-modal" role="dialog" aria-modal="true" aria-labelledby="image-preview-title" (keydown)="trapPreviewFocus($event)" (mousedown)="$event.target === $event.currentTarget ? closeImagePreview() : null">
+      <div class="modal-dialog modal-dialog-centered image-preview-dialog">
+        <section class="modal-content image-preview-content">
+          <div class="modal-header"><h2 id="image-preview-title">Image preview</h2><button #previewClose type="button" class="image-preview-close" aria-label="Close image preview" (click)="closeImagePreview()"><span aria-hidden="true">×</span></button></div>
+          <div class="modal-body">
+            <div class="preview-slide" tabindex="0" [attr.aria-label]="'Slide ' + (previewIndex + 1) + ' of ' + previewSlideCount">
+              <div *ngIf="previewIndex === 0" class="preview-slide-inner preview-cover">
+                <div class="preview-cover-main">
+                  <div class="preview-cover-copy"><span class="preview-kicker">JOB OPPORTUNITY</span><p class="preview-company">{{ job.company }}</p><h3>{{ job.title }}</h3></div>
+                  <div class="preview-company-image"><app-company-image [image]="job.companyImage" [company]="job.company" [icon]="job.jobIcon"></app-company-image></div>
+                </div>
+                <div class="preview-highlights"><div><span>Total posts</span><strong>{{ job.totalPosts ?? 'Not specified' }}</strong></div><div><span>Apply by</span><strong>{{ job.lastDateToApply || job.walkInDate || 'Not specified' }}</strong></div></div>
+              </div>
+              <div *ngIf="previewIndex === 1" class="preview-slide-inner">
+                <h3>Job description</h3>
+                <p class="preview-description">{{ previewDescription || 'No description provided.' }}</p>
+              </div>
+              <div *ngIf="previewIndex >= 2" class="preview-slide-inner">
+                <h3>Job information</h3>
+                <dl class="preview-rows"><div *ngFor="let row of previewRows[previewIndex - 2]"><dt>{{ row[0] }}</dt><dd>{{ row[1] }}</dd></div></dl>
+              </div>
+            </div>
+          </div>
+          <div class="modal-footer preview-navigation"><button class="secondary-button" type="button" [disabled]="previewIndex === 0" (click)="previewIndex = previewIndex - 1">Previous</button><span aria-live="polite">{{ previewIndex + 1 }} / {{ previewSlideCount }}</span><button class="primary-button" type="button" [disabled]="previewIndex === previewSlideCount - 1" (click)="previewIndex = previewIndex + 1">Next</button></div>
+        </section>
+      </div>
+    </div>
+  </div>
 
   <ng-container *ngIf="careerFormOpen">
     <div class="job-modal-layer">

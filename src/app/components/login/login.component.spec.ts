@@ -117,6 +117,67 @@ describe('LoginComponent job editor', () => {
     expect(fixture.nativeElement.querySelector('.admin-job-actions a')?.getAttribute('href')).toBe('/job/job-1/job');
   });
 
+  it('previews the selected job in a cover, description and groups of five information rows', async () => {
+    const fixture = await createJobList(2);
+    Object.assign(fixture.componentInstance.jobs[1], {
+      companyImage: 'https://example.test/logo.png', totalPosts: 12, lastDateToApply: '2026-12-01',
+      description: 'First line\nSecond line',
+      fullInformationTableFormat: 'Location: Hyderabad\nSalary: 10:00\nType: Full time\nAge: 18\nExperience: Fresher\nQualification: Degree'
+    });
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    const trigger = element.querySelector<HTMLButtonElement>('button[aria-label="Image preview Role 2"]')!;
+    trigger.click();
+    fixture.detectChanges();
+    const dialog = element.querySelector<HTMLElement>('[aria-labelledby="image-preview-title"]')!;
+    expect(dialog.textContent).toContain('Role 2');
+    expect(dialog.textContent).toContain('12');
+    expect(dialog.textContent).toContain('2026-12-01');
+    expect(dialog.querySelector('img[src="assets/images/FreejobUpdates%20Logo%20Banner.png"]')).toBeNull();
+    expect(dialog.querySelector('.preview-company-image img')?.getAttribute('src')).toBe('https://example.test/logo.png');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Close image preview');
+
+    const next = () => {
+      dialog.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')!.click();
+      fixture.detectChanges();
+    };
+    next();
+    expect(dialog.textContent).toContain('First line');
+    expect(dialog.textContent).toContain('Second line');
+    expect(dialog.textContent).not.toContain('FREE JOB UPDATES');
+    next();
+    expect(dialog.querySelectorAll('.preview-rows > div')).toHaveLength(5);
+    expect(dialog.textContent).not.toContain('FREE JOB UPDATES');
+    expect(dialog.textContent).toContain('10:00');
+    expect(dialog.textContent).not.toContain('Qualification');
+    next();
+    expect(dialog.querySelectorAll('.preview-rows > div')).toHaveLength(1);
+    expect(dialog.textContent).toContain('Qualification');
+    expect(dialog.textContent).toContain('4 / 4');
+    expect(dialog.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')?.disabled).toBe(true);
+
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(element.querySelector('[aria-labelledby="image-preview-title"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('shows a description slide even when optional preview details are absent', async () => {
+    const fixture = await createJobList(1);
+    const element = fixture.nativeElement as HTMLElement;
+    element.querySelector<HTMLButtonElement>('button[aria-label="Image preview Role 1"]')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.preview-slide')?.textContent).toContain('Not specified');
+    element.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('.preview-slide')?.textContent).toContain('No description provided.');
+    expect(element.querySelector('.preview-navigation')?.textContent).toContain('2 / 2');
+    element.querySelector<HTMLButtonElement>('[aria-label="Close image preview"]')!.click();
+    fixture.detectChanges();
+    expect(element.querySelector('[aria-labelledby="image-preview-title"]')).toBeNull();
+  });
+
   it('copies the selected job details including the full notification HTML', async () => {
     const fixture = await createJobList(2);
     Object.assign(fixture.componentInstance.jobs[1], {
@@ -130,7 +191,7 @@ describe('LoginComponent job editor', () => {
     fixture.detectChanges();
 
     const buttons = fixture.nativeElement.querySelectorAll('button[aria-label^="Copy job "]') as NodeListOf<HTMLButtonElement>;
-    expect(buttons[1].previousElementSibling?.textContent).toBe('View');
+    expect(buttons[1].previousElementSibling?.textContent).toBe('Image preview');
     buttons[1].click();
     await fixture.whenStable();
     fixture.detectChanges();

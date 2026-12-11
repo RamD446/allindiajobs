@@ -52,7 +52,8 @@ format text and upload or paste images. Images are compressed before saving,
 with higher resolution retained for thumbnails. Larger images may be resized or
 converted to WebP; re-upload older images to improve
 their quality. The content appears on the first Image preview slide. Job details appear
-on the second slide, followed by the description and information. Spreadsheet exports
+on the second slide, followed by the description and information, with four
+label-and-value pairs per information slide. Spreadsheet exports
 split long thumbnail HTML across numbered Job thumbnail image columns; imports
 join these columns back together.
 Copy job copies the populated job fields to the clipboard, including the full

@@ -142,12 +142,12 @@ describe('LoginComponent job editor', () => {
     expect(fixture.nativeElement.querySelector('.admin-job-actions a')?.getAttribute('href')).toBe('/job/job-1/job');
   });
 
-  it('previews the thumbnail, job details, description and groups of five information rows', async () => {
+  it('previews the thumbnail, job details, description and groups of four information rows', async () => {
     const fixture = await createJobList(2);
     Object.assign(fixture.componentInstance.jobs[1], {
       companyImage: 'https://example.test/logo.png', jobThumbnailImage: 'data:image/png;base64,YWJj', totalPosts: 12, lastDateToApply: '2026-12-01',
       description: 'First line\nSecond line',
-      fullInformationTableFormat: 'Location: Hyderabad\nSalary: 10:00\nType: Full time\nAge: 18\nExperience: Fresher\nQualification: Degree'
+      fullInformationTableFormat: 'Location: Hyderabad\nSalary: 10:00\nType: Full time\nAge: 18\nOfficial Website:\nhttps://www.upsc.gov.in/\nQualification: Degree'
     });
     fixture.changeDetectorRef.markForCheck();
     fixture.detectChanges();
@@ -175,12 +175,16 @@ describe('LoginComponent job editor', () => {
     expect(dialog.textContent).toContain('Second line');
     expect(dialog.textContent).not.toContain('FREE JOB UPDATES');
     next();
-    expect(dialog.querySelectorAll('.preview-rows > div')).toHaveLength(5);
+    expect(dialog.querySelectorAll('.preview-rows > div')).toHaveLength(4);
     expect(dialog.textContent).not.toContain('FREE JOB UPDATES');
     expect(dialog.textContent).toContain('10:00');
     expect(dialog.textContent).not.toContain('Qualification');
     next();
-    expect(dialog.querySelectorAll('.preview-rows > div')).toHaveLength(1);
+    expect(dialog.querySelectorAll('.preview-rows > div')).toHaveLength(2);
+    const website = dialog.querySelector('.preview-rows > div')!;
+    expect(website.querySelector('dt')?.textContent).toBe('Official Website:');
+    expect(website.querySelector('dd')?.textContent).toContain('https://www.upsc.gov.in/');
+    expect(website.querySelector('.preview-row-icon')?.getAttribute('aria-hidden')).toBe('true');
     expect(dialog.textContent).toContain('Qualification');
     expect(dialog.textContent).toContain('5 / 5');
     expect(dialog.querySelector<HTMLButtonElement>('.preview-navigation button:last-child')?.disabled).toBe(true);

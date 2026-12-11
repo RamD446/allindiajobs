@@ -121,10 +121,11 @@
 .preview-highlights strong { color: #273aa2; }
 .preview-description { background: #fff; border: 1px solid #e3e7ff; border-radius: 10px; color: #243650; font-size: clamp(12px, 1.8vw, 17px); line-height: 1.5; margin: 0; padding: 3%; white-space: pre-wrap; }
 .preview-rows { background: #fff; border: 1px solid #e3e7ff; border-radius: 10px; color: #243650; font-size: clamp(11px, 1.5vw, 15px); margin: 0; padding: 0 3%; }
-.preview-rows > div { border-bottom: 1px solid #dfebef; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); padding: 1.8% 0; }
+.preview-rows > div { border-bottom: 1px solid #dfebef; overflow-wrap: anywhere; padding: 1.8% 0; }
 .preview-rows > div:last-child { border-bottom: 0; }
-.preview-rows dt, .preview-rows dd { margin: 0; }
+.preview-rows dt, .preview-rows dd { display: inline; margin: 0; }
 .preview-rows dt { color: #505e80; }
+.preview-row-icon { color: #4058d8; margin-right: 7px; }
 .preview-navigation { border: 0; gap: 12px; justify-content: center; padding: 10px 12px 14px; }
 .preview-navigation button { border-radius: 8px; min-height: 36px; min-width: 82px; }
 .preview-navigation .primary-button { background: #4058d8; border-color: #4058d8; }

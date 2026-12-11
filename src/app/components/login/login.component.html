@@ -78,7 +78,7 @@
               </div>
               <div *ngIf="previewIndex >= 3" class="preview-slide-inner">
                 <h3>Job information</h3>
-                <dl class="preview-rows"><div *ngFor="let row of previewRows[previewIndex - 3]"><dt>{{ row[0] }}</dt><dd>{{ row[1] }}</dd></div></dl>
+                <dl class="preview-rows"><div *ngFor="let row of previewRows[previewIndex - 3]"><dt><i class="bi bi-check-circle-fill preview-row-icon" aria-hidden="true"></i>{{ row[0] }}:</dt>{{ ' ' }}<dd>{{ row[1] }}</dd></div></dl>
               </div>
             </div>
           </div>

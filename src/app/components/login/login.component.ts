@@ -180,8 +180,8 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.previewDescription = jobPlainText(job.description || '');
     const rows = jobInformationRows(job.fullInformationTableFormat || '');
     this.previewRows = [];
-    for (let index = 0; index < rows.length; index += 5) {
-      this.previewRows.push(rows.slice(index, index + 5));
+    for (let index = 0; index < rows.length; index += 4) {
+      this.previewRows.push(rows.slice(index, index + 4));
     }
   }
 

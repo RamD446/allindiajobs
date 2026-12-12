@@ -109,6 +109,8 @@ describe('Home category routes', () => {
       harness.routeDebugElement?.injector.get(ChangeDetectorRef).markForCheck();
       harness.detectChanges();
       const section = harness.routeNativeElement?.querySelector('.job-listings-card');
+      expect(harness.routeNativeElement?.querySelector('.home-page')?.classList.contains('home-root'))
+        .toBe(!url.startsWith('/jobcategories/'));
       expect(section?.getAttribute('aria-labelledby')).toBe('job-listings-heading');
       expect(section?.querySelector(':scope > header h2')?.textContent?.trim()).toBe(heading);
       expect(section?.querySelector(':scope > .job-listings-body .job-card-list')).not.toBeNull();

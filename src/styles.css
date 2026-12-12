@@ -9,6 +9,16 @@ html, body {
   padding: 0;
 }
 
+@media (min-width: 701px) {
+  html:has(.home-page.home-root) {
+    scrollbar-width: none;
+  }
+
+  html:has(.home-page.home-root)::-webkit-scrollbar {
+    display: none;
+  }
+}
+
 /* Modal Improvements */
 .modal-xl {
   max-width: 990px;

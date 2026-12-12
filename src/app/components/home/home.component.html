@@ -1,4 +1,4 @@
-<main class="home-page">
+<main class="home-page" [class.home-root]="!isCategoryPage">
   <app-page-loader *ngIf="loading"></app-page-loader>
   <div *ngIf="!loading && error" class="home-load-error" role="alert">{{ error }}</div>
 

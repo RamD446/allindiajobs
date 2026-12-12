@@ -26,10 +26,10 @@
 
   .mobile-bottom-nav {
     align-items: stretch;
-    background: #1d4ed8;
-    border-top: 1px solid #1e40af;
+    background: #0c2036;
+    border-top: 1px solid #4e8ac3;
     bottom: 0;
-    box-shadow: 0 -3px 14px rgba(30, 64, 175, .1);
+    box-shadow: 0 -3px 14px rgba(12, 32, 54, .1);
     display: flex;
     justify-content: space-around;
     left: 0;

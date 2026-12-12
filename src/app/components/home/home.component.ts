@@ -8,8 +8,6 @@ import { db } from '../../../config/firebase.config';
 import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-free-job-card.component';
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
-import { formatWalkInDate } from '../../utils/walk-in-date';
-import { jobPlainText } from '../../utils/job-information';
 import {
   CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, getJobLink, getJobTypeForLegacyCategory,
   JOB_FILTER_CATEGORIES, Job, JobFilterCategory, normalizeJobRecord
@@ -35,8 +33,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   page = 1;
   readonly pageSize = 30;
   readonly jobLink = getJobLink;
-  readonly jobPlainText = jobPlainText;
-  readonly formatWalkInDate = formatWalkInDate;
   private stopJobs: (() => void) | null = null;
   private stopTopJobs: (() => void) | null = null;
   private routeSubscription: Subscription | null = null;

@@ -23,7 +23,7 @@
         </div>
 
         <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-labelledby="top-jobs-heading">
-          <h2 id="top-jobs-heading" class="top-jobs-heading">Trending Opportunities</h2>
+          <h2 id="top-jobs-heading" class="top-jobs-heading"><i class="bi bi-star-fill trending-icon" aria-hidden="true"></i> Trending Notifications</h2>
           <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)"><ng-container *ngIf="topJobTitleParts(job) as title"><strong><span class="top-job-title-prefix">{{ title.prefix }}</span><span class="top-job-ending"><span class="top-job-title-last-word">{{ title.lastWord }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count">{{ ' ' }}<i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span></span></strong></ng-container></a></div>
         </section>
 
@@ -35,24 +35,11 @@
           <div class="job-card-list" *ngIf="!loading && !error" role="list" aria-label="Job listings">
             <article class="job-card" role="listitem" *ngFor="let job of visibleJobs">
               <a class="job-card-link" [routerLink]="jobLink(job)" [attr.aria-label]="'View ' + (job.title || 'Untitled opportunity')">
-                <div class="job-card-identity">
-                  <span class="job-card-icon" aria-hidden="true">
-                    <i class="bi bi-chevron-right"></i>
-                  </span>
-                  <div class="job-card-heading">
-                    <div class="job-card-company-row">
-                      <p *ngIf="job.company" class="job-company-name">{{ job.company }}</p>
-                      <span *ngIf="job.totalPosts" class="job-post-count post-count">{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span>
-                      <span *ngIf="job.lastDateToApply" class="job-card-date"><i class="bi bi-calendar-check" aria-hidden="true"></i>Apply by: {{ postedDate(job.lastDateToApply) }}</span>
-                    </div>
-                    <h3 class="job-card-title job-title-link">{{ job.title || 'Untitled opportunity' }}</h3>
-                    <p *ngIf="jobPlainText(job.description || '') as description" class="job-card-description">{{ description }}</p>
-                    <div class="job-card-meta">
-                      <span *ngIf="job.walkInDate" class="job-card-date"><i class="bi bi-calendar-event" aria-hidden="true"></i>Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span>
-                      <span class="job-card-date job-posted-date"><i class="bi bi-clock" aria-hidden="true"></i>Posted: <time [attr.datetime]="job.createdDate || null">{{ postedDate(job.createdDate) }}</time></span>
-                    </div>
-                  </div>
-                </div>
+                <i class="bi bi-chevron-right job-card-icon" aria-hidden="true"></i>
+                <span class="job-card-copy">
+                  <strong class="job-card-title">{{ job.title || 'Untitled opportunity' }}</strong>
+                  <small><ng-container *ngIf="job.company">{{ job.company }} · </ng-container>Posted: {{ postedDate(job.createdDate) }}</small>
+                </span>
               </a>
             </article>
           </div>

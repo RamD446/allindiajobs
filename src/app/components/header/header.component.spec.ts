@@ -28,7 +28,7 @@ describe('Header category menu', () => {
     const link = element.querySelector<HTMLAnchorElement>('.brand')!;
     const button = element.querySelector<HTMLButtonElement>('.header-menu-button')!;
     expect(link.getAttribute('aria-label')).toBe('Free Job Updates home');
-    expect(link.querySelector('.brand-name')?.textContent?.trim()).toBe('FreejobUpdates');
+    expect(link.querySelector('.brand-name')?.textContent?.trim()).toBe('Free Job Updates');
     expect(link.querySelector('.brand-subtitle')?.textContent?.trim()).toBe('Latest Jobs. Free Alerts. Better Careers.');
     expect(link.querySelector('img')).toBeNull();
     expect(button.nextElementSibling).toBe(link);

@@ -22,8 +22,8 @@
           </div>
         </div>
 
-        <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-label="Selected jobs">
-          <h2 class="top-jobs-heading">Featured opportunities</h2>
+        <section class="top-jobs-section" *ngIf="topJobs.length && filter === 'All jobs' && !appliedQuery" aria-labelledby="top-jobs-heading">
+          <h2 id="top-jobs-heading" class="top-jobs-heading">Trending Opportunities</h2>
           <div class="top-jobs-grid"><a class="top-job-link" *ngFor="let job of topJobs; let index = index" [ngClass]="'top-job-tone-' + (index % 6)" [routerLink]="jobLink(job)"><ng-container *ngIf="topJobTitleParts(job) as title"><strong><span class="top-job-title-prefix">{{ title.prefix }}</span><span class="top-job-ending"><span class="top-job-title-last-word">{{ title.lastWord }}</span><span *ngIf="job.totalPosts" class="job-post-count post-count">{{ ' ' }}<i class="bi bi-fire" aria-hidden="true"></i>{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span></span></strong></ng-container></a></div>
         </section>
 

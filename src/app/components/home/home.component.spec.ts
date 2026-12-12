@@ -177,7 +177,7 @@ describe('Home category routes', () => {
     harness.detectChanges();
 
     const column = harness.routeNativeElement!.querySelector('.jobs-column')!;
-    expect(column.querySelector('.top-jobs-heading')?.textContent?.trim()).toBe('Featured opportunities');
+    expect(column.querySelector('.top-jobs-heading')?.textContent?.trim()).toBe('Trending Opportunities');
     expect([...column.children].map((element) => element.classList[0]))
       .toEqual(['home-actions', 'top-jobs-section', 'job-listings-card']);
     expect([...column.querySelector('.home-actions')!.children].map((element) => element.classList[0]))

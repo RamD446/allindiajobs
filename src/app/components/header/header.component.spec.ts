@@ -29,8 +29,8 @@ describe('Header category menu', () => {
     const link = element.querySelector<HTMLAnchorElement>('.brand')!;
     const button = element.querySelector<HTMLButtonElement>('.header-menu-button')!;
     expect(link.getAttribute('aria-label')).toBe('Free Job Updates home');
-    expect(link.querySelector('img')?.getAttribute('src')).toBe('assets/images/Professional colorful FreeJobUpdates.com logo.png');
-    expect(link.querySelector('img')?.getAttribute('alt')).toBe('');
+    expect(link.querySelector('.brand-name')?.textContent?.trim()).toBe('FreeJobUpdates.com');
+    expect(link.querySelector('img')).toBeNull();
     expect(button.parentElement?.classList.contains('header-actions')).toBe(true);
     expect(button.nextElementSibling?.classList.contains('header-account')).toBe(true);
     button.click();

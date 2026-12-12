@@ -5,17 +5,18 @@ import { Component } from '@angular/core';
   standalone: true,
   template: `
     <div class="portal-loading-state" role="status" aria-live="polite">
-      <span class="loading-spinner" aria-hidden="true"></span>
-      <span class="loading-label"><i class="bi bi-search loading-icon" aria-hidden="true"></i> Finding jobs...</span>
+      <span class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+      <span class="loading-label">Finding jobs...</span>
     </div>
   `,
   styles: [`
     .loading-label { color: #174da8; font-weight: 700; }
-    .loading-icon { animation: loading-pulse 1.2s ease-in-out infinite; color: #4058b8; display: inline-block; }
-    .loading-spinner { animation: loading-spin .9s linear infinite; border: 4px solid #dce5ff; border-top-color: #4058b8; border-right-color: #7054d6; border-radius: 50%; height: 36px; width: 36px; }
-    @keyframes loading-pulse { 0%, 100% { opacity: .4; } 50% { opacity: 1; } }
-    @keyframes loading-spin { to { transform: rotate(360deg); } }
-    @media (prefers-reduced-motion: reduce) { .loading-icon, .loading-spinner { animation: none; } }
+    .loading-dots { display: flex; gap: 7px; }
+    .loading-dots span { animation: loading-blink 1.2s ease-in-out infinite; background: #1d4ed8; border-radius: 50%; height: 10px; width: 10px; }
+    .loading-dots span:nth-child(2) { animation-delay: .2s; }
+    .loading-dots span:nth-child(3) { animation-delay: .4s; }
+    @keyframes loading-blink { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    @media (prefers-reduced-motion: reduce) { .loading-dots span { animation: none; } }
   `]
 })
 export class PageLoaderComponent {}

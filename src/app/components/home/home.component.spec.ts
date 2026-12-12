@@ -39,7 +39,7 @@ describe('Home category routes', () => {
     await TestBed.configureTestingModule({ providers: [provideRouter(routes)] }).compileComponents();
   });
 
-  it('shows the spinner and finding jobs text without an image while loading', async () => {
+  it('shows blinking dots and finding jobs text while loading', async () => {
     const harness = await RouterTestingHarness.create();
     const component = await harness.navigateByUrl('/', HomeComponent);
     component.loading = true;
@@ -49,8 +49,9 @@ describe('Home category routes', () => {
     const loading = harness.routeNativeElement?.querySelector('.portal-loading-state');
     expect(loading?.querySelector('img')).toBeNull();
     expect(loading?.textContent).toContain('Finding jobs...');
-    expect(loading?.querySelector('.loading-icon')?.getAttribute('aria-hidden')).toBe('true');
-    expect(loading?.querySelector('.loading-spinner')?.getAttribute('aria-hidden')).toBe('true');
+    expect(loading?.querySelector('.loading-dots')?.getAttribute('aria-hidden')).toBe('true');
+    expect(loading?.querySelectorAll('.loading-dots span')).toHaveLength(3);
+    expect(loading?.querySelector('.loading-spinner')).toBeNull();
   });
 
   it('updates all homepage sections when job status changes and keeps legacy jobs active', async () => {

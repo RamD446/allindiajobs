@@ -15,8 +15,7 @@
   display: none;
 }
 
-.portal-shell:has(app-page-loader) app-footer,
-.portal-shell:has(app-page-loader) .mobile-bottom-nav {
+.portal-shell:has(app-page-loader) app-footer {
   display: none;
 }
 

@@ -1,6 +1,6 @@
 :host { display: block; position: sticky; top: 0; z-index: 20; }
-.site-header { background: #0c2036; box-shadow: 0 3px 12px rgba(12, 32, 54, .18); color: #fff; }
-.site-header-main { align-items: center; display: flex; height: 52px; justify-content: space-between; margin: 0 auto; max-width: 1180px; padding: 0 28px; }
+.site-header { background: #1d4ed8; box-shadow: 0 3px 12px rgba(30, 64, 175, .18); color: #fff; }
+.site-header-main { align-items: center; display: flex; height: 56px; justify-content: space-between; margin: 0 auto; max-width: 1180px; padding: 0 28px; }
 .header-brand-group, .header-actions, .brand { align-items: center; display: flex; gap: 10px; }
 .header-brand-group { min-width: 0; }
 .brand { background: #fff; border-radius: 6px; gap: 6px; min-height: 40px; padding: 4px 8px; text-decoration: none; }
@@ -45,4 +45,4 @@
 .category-submenu { border-left: 1px solid #cbd9ea; margin: 2px 0 6px 17px; padding-left: 8px; }
 .category-drawer .category-submenu a { font-size: 12px; gap: 8px; justify-content: flex-start; min-height: 32px; padding: 4px 8px; }
 .category-submenu a::before { background: #8ca5c2; border-radius: 50%; content: ''; flex: 0 0 4px; height: 4px; }
-@media (max-width: 600px) { .site-header-main { height: 48px; padding: 0 14px; } .header-brand-group, .header-actions { gap: 8px; } .brand { min-height: 34px; gap: 4px; padding: 3px 6px; } .brand-icon { font-size: 18px; } .brand-name { font-size: 12px; } .brand-subtitle { font-size: 8px; } .header-login-link, .header-icon-button { height: 36px; width: 36px; } }
+@media (max-width: 600px) { .site-header-main { height: 58px; padding: 0 14px; } .header-brand-group, .header-actions { gap: 8px; } .brand { min-height: 34px; gap: 4px; padding: 3px 6px; } .brand-icon { font-size: 18px; } .brand-name { font-size: 12px; } .brand-subtitle { font-size: 8px; } .header-login-link, .header-icon-button { height: 36px; width: 36px; } }

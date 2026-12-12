@@ -1,15 +1,14 @@
 <header class="site-header">
   <div class="site-header-main">
     <div class="header-brand-group">
-      <button class="header-icon-button header-menu-button" type="button" (click)="toggleCategories()" aria-label="Browse job categories" [attr.aria-expanded]="categoriesOpen">
-        <i class="bi bi-list" aria-hidden="true"></i>
-      </button>
       <a class="brand" routerLink="/" aria-label="Free Job Updates home">
-        <span class="brand-name"><span class="brand-white">Free Job</span>{{ ' ' }}<span class="brand-yellow">Updates</span></span>
-        <span class="brand-subtitle">Latest Jobs. Free Alerts. Better Careers.</span>
+        <img src="assets/images/Professional colorful FreeJobUpdates.com logo.png" alt="">
       </a>
     </div>
     <div class="header-actions">
+      <button class="header-icon-button header-menu-button" type="button" (click)="toggleCategories()" aria-label="Browse job categories" [attr.aria-expanded]="categoriesOpen">
+        <i class="bi bi-list" aria-hidden="true"></i>
+      </button>
       <div *ngIf="!authLoading" class="header-account">
         <ng-container *ngIf="isSignedIn; else loginLink">
           <button class="header-icon-button" type="button" aria-label="Open profile menu" [attr.aria-expanded]="profileOpen" aria-haspopup="menu" (click)="toggleProfile()"><i class="bi bi-person-circle" aria-hidden="true"></i></button>

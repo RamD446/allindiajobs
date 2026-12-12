@@ -21,17 +21,18 @@ describe('Header category menu', () => {
 
   afterEach(() => vi.restoreAllMocks());
 
-  it('shows the menu before the text brand and opens the category drawer', () => {
+  it('shows the menu beside the account and opens the category drawer', () => {
     const fixture = TestBed.createComponent(HeaderComponent);
+    fixture.componentInstance.authLoading = false;
     fixture.detectChanges();
     const element = fixture.nativeElement as HTMLElement;
     const link = element.querySelector<HTMLAnchorElement>('.brand')!;
     const button = element.querySelector<HTMLButtonElement>('.header-menu-button')!;
     expect(link.getAttribute('aria-label')).toBe('Free Job Updates home');
-    expect(link.querySelector('.brand-name')?.textContent?.trim()).toBe('Free Job Updates');
-    expect(link.querySelector('.brand-subtitle')?.textContent?.trim()).toBe('Latest Jobs. Free Alerts. Better Careers.');
-    expect(link.querySelector('img')).toBeNull();
-    expect(button.nextElementSibling).toBe(link);
+    expect(link.querySelector('img')?.getAttribute('src')).toBe('assets/images/Professional colorful FreeJobUpdates.com logo.png');
+    expect(link.querySelector('img')?.getAttribute('alt')).toBe('');
+    expect(button.parentElement?.classList.contains('header-actions')).toBe(true);
+    expect(button.nextElementSibling?.classList.contains('header-account')).toBe(true);
     button.click();
     fixture.detectChanges();
     expect(button.getAttribute('aria-expanded')).toBe('true');

@@ -24,6 +24,12 @@ interface CareerLink {
   state?: string;
 }
 
+interface SavedPrompt {
+  id: string;
+  name: string;
+  description: string;
+}
+
 const DEFAULT_CREATED_BY = 'Freejobinfoartmation -team';
 const CAREER_COLUMNS = ['Company Name', 'Official URL', 'Sector', 'Government Type', 'State'] as const;
 const EXCEL_CELL_LIMIT = 32767;
@@ -73,7 +79,18 @@ export class LoginComponent implements OnInit, OnDestroy {
   loginError = '';
   jobs: Job[] = [];
   careerLinks: CareerLink[] = [];
-  activeTab: 'jobs' | 'careerLinks' | 'topJobs' = 'jobs';
+  activeTab: 'jobs' | 'careerLinks' | 'topJobs' | 'prompts' = 'jobs';
+  prompts: SavedPrompt[] = [];
+  promptDraft = { name: '', description: '' };
+  editingPromptId: string | null = null;
+  promptFormOpen = false;
+  savingPrompt = false;
+  deletingPromptId: string | null = null;
+  viewedPrompt: SavedPrompt | null = null;
+  private promptViewTrigger: HTMLElement | null = null;
+  @ViewChild('promptViewClose') set promptViewClose(button: ElementRef<HTMLButtonElement> | undefined) {
+    button?.nativeElement.focus();
+  }
   careerDraft = { companyName: '', officialUrl: '', sector: 'Government' as 'Government' | 'Private', governmentType: '', state: '' };
   topJobIds: string[] = [];
   selectedTopJobId = '';
@@ -115,6 +132,7 @@ export class LoginComponent implements OnInit, OnDestroy {
   private stopJobs: (() => void) | null = null;
   private stopCareers: (() => void) | null = null;
   private stopTopJobs: (() => void) | null = null;
+  private stopPrompts: (() => void) | null = null;
   private noticeTimer: ReturnType<typeof setTimeout> | null = null;
 
   constructor(private cdr: ChangeDetectorRef, private router: Router) {}
@@ -127,6 +145,7 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.loadJobs();
         this.loadCareers();
         this.loadTopJobs();
+        this.loadPrompts();
       }
       else {
         this.thumbnailLoading = false;
@@ -134,9 +153,14 @@ export class LoginComponent implements OnInit, OnDestroy {
         this.stopJobs?.();
         this.stopCareers?.();
         this.stopTopJobs?.();
+        this.stopPrompts?.();
         this.jobs = [];
         this.careerLinks = [];
         this.topJobIds = [];
+        this.prompts = [];
+        this.promptFormOpen = false;
+        this.editingPromptId = null;
+        this.closePromptView();
         this.cdr.detectChanges();
       }
     });
@@ -148,6 +172,7 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.stopJobs?.();
     this.stopCareers?.();
     this.stopTopJobs?.();
+    this.stopPrompts?.();
     if (this.noticeTimer) clearTimeout(this.noticeTimer);
   }
 
@@ -310,6 +335,9 @@ export class LoginComponent implements OnInit, OnDestroy {
     this.editingId = null;
     this.careerFormOpen = false;
     this.editingCareerId = null;
+    this.promptFormOpen = false;
+    this.editingPromptId = null;
+    this.closePromptView();
   }
 
   private loadJobs(): void {
@@ -348,6 +376,96 @@ export class LoginComponent implements OnInit, OnDestroy {
         : [];
       this.cdr.detectChanges();
     }, () => this.showNotice('Could not load the Top 6 Jobs selection.', 'error'));
+  }
+
+  private loadPrompts(): void {
+    this.stopPrompts?.();
+    this.stopPrompts = onValue(ref(db, 'prompts'), (snapshot) => {
+      const data = snapshot.val() as Record<string, Omit<SavedPrompt, 'id'>> | null;
+      this.prompts = data ? Object.entries(data).map(([id, item]) => ({ ...item, id })) : [];
+      this.prompts.sort((first, second) => first.name.localeCompare(second.name));
+      this.cdr.detectChanges();
+    }, () => this.showNotice('Could not load prompts. Check your database access rules.', 'error'));
+  }
+
+  openPromptView(prompt: SavedPrompt, event: Event): void {
+    this.promptViewTrigger = event.currentTarget instanceof HTMLElement ? event.currentTarget : null;
+    this.viewedPrompt = prompt;
+  }
+
+  closePromptView(): void {
+    this.viewedPrompt = null;
+    this.promptViewTrigger?.focus();
+    this.promptViewTrigger = null;
+  }
+
+  startCreatePrompt(): void {
+    this.promptDraft = { name: '', description: '' };
+    this.editingPromptId = null;
+    this.promptFormOpen = true;
+    this.dismissNotice();
+  }
+
+  startEditPrompt(prompt: SavedPrompt): void {
+    this.promptDraft = { name: prompt.name, description: prompt.description };
+    this.editingPromptId = prompt.id;
+    this.promptFormOpen = true;
+    this.dismissNotice();
+  }
+
+  closePromptForm(): void {
+    if (this.savingPrompt) return;
+    this.promptFormOpen = false;
+    this.editingPromptId = null;
+  }
+
+  async savePrompt(): Promise<void> {
+    if (this.savingPrompt) return;
+    const name = this.promptDraft.name.trim();
+    const description = this.promptDraft.description;
+    if (!name || !description.trim()) {
+      this.showNotice('Enter a prompt name and description.', 'error');
+      return;
+    }
+    this.savingPrompt = true;
+    const editingId = this.editingPromptId;
+    try {
+      const record = { name, description };
+      if (editingId) await set(ref(db, `prompts/${editingId}`), record);
+      else await push(ref(db, 'prompts'), record);
+      this.promptFormOpen = false;
+      this.editingPromptId = null;
+      this.showNotice(editingId ? 'Prompt updated.' : 'Prompt created.', 'success');
+    } catch {
+      this.showNotice('Unable to save prompt. Check database permissions.', 'error');
+    } finally {
+      this.savingPrompt = false;
+      this.cdr.detectChanges();
+    }
+  }
+
+  async deletePrompt(prompt: SavedPrompt): Promise<void> {
+    if (this.deletingPromptId || !window.confirm(`Delete the prompt "${prompt.name}"?`)) return;
+    this.deletingPromptId = prompt.id;
+    try {
+      await remove(ref(db, `prompts/${prompt.id}`));
+      this.showNotice('Prompt deleted.', 'success');
+    } catch {
+      this.showNotice('Unable to delete prompt. Check database permissions.', 'error');
+    } finally {
+      this.deletingPromptId = null;
+      this.cdr.detectChanges();
+    }
+  }
+
+  async copyPrompt(prompt: SavedPrompt): Promise<void> {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard is not available.');
+      await navigator.clipboard.writeText(prompt.description);
+      this.showNotice('Prompt description copied.', 'success');
+    } catch {
+      this.showNotice('Unable to copy the prompt. Check clipboard permissions and try again.', 'error');
+    }
   }
 
   async addTopJob(): Promise<void> {
@@ -593,8 +711,10 @@ export class LoginComponent implements OnInit, OnDestroy {
   @HostListener('document:keydown.escape')
   onEscape(): void {
     if (this.previewJob) this.closeImagePreview();
+    else if (this.viewedPrompt) this.closePromptView();
     else if (this.pendingDeleteJob) this.cancelDelete();
     else if (this.careerFormOpen) this.closeCareerForm();
+    else if (this.promptFormOpen) this.closePromptForm();
     else this.closeForm();
   }
 

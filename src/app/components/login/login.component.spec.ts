@@ -96,6 +96,94 @@ describe('LoginComponent job editor', () => {
     return fixture;
   }
 
+  it('creates and edits prompts with a plain-text description', async () => {
+    const fixture = await createJobList(0);
+    const component = fixture.componentInstance;
+    component.activeTab = 'prompts';
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.textContent).toContain('No prompts yet.');
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('.career-toolbar .primary-button')!.click();
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('textarea[name="promptDescription"]')).not.toBeNull();
+    component.promptDraft = { name: '  Job prompt  ', description: 'First line\n  Second line  ' };
+    const add = vi.spyOn(database, 'push');
+    await component.savePrompt();
+    expect(add).toHaveBeenCalledWith(expect.anything(), { name: 'Job prompt', description: 'First line\n  Second line  ' });
+    expect(component.promptFormOpen).toBe(false);
+
+    component.prompts = [{ id: 'prompt-1', name: 'Job prompt', description: 'Original' }];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Edit Job prompt"]')!.click();
+    fixture.detectChanges();
+    expect(component.promptDraft).toEqual({ name: 'Job prompt', description: 'Original' });
+    component.promptDraft.description = 'Updated\ntext';
+    const save = vi.spyOn(database, 'set');
+    const reference = vi.spyOn(database, 'ref');
+    await component.savePrompt();
+    expect(reference).toHaveBeenCalledWith(expect.anything(), 'prompts/prompt-1');
+    expect(save).toHaveBeenCalledWith(expect.anything(), { name: 'Job prompt', description: 'Updated\ntext' });
+  });
+
+  it('copies the description and confirms before deleting a prompt', async () => {
+    const fixture = await createJobList(0);
+    const component = fixture.componentInstance;
+    component.activeTab = 'prompts';
+    component.prompts = [{ id: 'prompt-1', name: 'Example', description: 'Copy this\nexactly' }];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { clipboard: { writeText } });
+    (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Copy Example"]')!.click();
+    await fixture.whenStable();
+    expect(writeText).toHaveBeenCalledWith('Copy this\nexactly');
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    const remove = vi.spyOn(database, 'remove');
+    await component.deletePrompt(component.prompts[0]);
+    expect(remove).not.toHaveBeenCalled();
+    confirm.mockReturnValue(true);
+    const reference = vi.spyOn(database, 'ref');
+    await component.deletePrompt(component.prompts[0]);
+    expect(reference).toHaveBeenCalledWith(expect.anything(), 'prompts/prompt-1');
+    expect(remove).toHaveBeenCalled();
+  });
+
+  it('shows a prompt description only in its dismissible view dialog', async () => {
+    const fixture = await createJobList(0);
+    const component = fixture.componentInstance;
+    component.activeTab = 'prompts';
+    component.prompts = [{ id: 'prompt-1', name: 'Example', description: 'First line\nSecond line' }];
+    fixture.changeDetectorRef.markForCheck();
+    fixture.detectChanges();
+    const element = fixture.nativeElement as HTMLElement;
+    expect(element.querySelector('.prompt-table')?.textContent).not.toContain('First line');
+    const trigger = element.querySelector<HTMLButtonElement>('button[aria-label="View description Example"]')!;
+    trigger.click();
+    fixture.detectChanges();
+    const dialog = element.querySelector<HTMLElement>('[aria-labelledby="prompt-view-title"]')!;
+    expect(dialog.querySelector('.prompt-description')?.textContent).toBe('First line\nSecond line');
+    expect(document.activeElement?.getAttribute('aria-label')).toBe('Close prompt description');
+    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+    fixture.detectChanges();
+    expect(element.querySelector('[aria-labelledby="prompt-view-title"]')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
+  it('keeps unsaved prompts open on errors and reports clipboard failures', async () => {
+    const fixture = await createJobList(0);
+    const component = fixture.componentInstance;
+    component.startCreatePrompt();
+    component.promptDraft = { name: 'Example', description: 'Text' };
+    vi.spyOn(database, 'push').mockImplementation(() => { throw new Error('Denied'); });
+    await component.savePrompt();
+    expect(component.promptFormOpen).toBe(true);
+    expect(component.notice).toContain('Unable to save prompt');
+    vi.stubGlobal('navigator', { clipboard: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) } });
+    await component.copyPrompt({ id: 'prompt-1', name: 'Example', description: 'Text' });
+    expect(component.notice).toContain('Unable to copy');
+  });
+
   function stubImageProcessing(result: string, delayed = false): () => void {
     let finish = () => {};
     vi.stubGlobal('FileReader', class {

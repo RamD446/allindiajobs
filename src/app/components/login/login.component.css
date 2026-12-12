@@ -30,7 +30,7 @@
 .admin-heading h1 { font: 400 33px Georgia, 'Times New Roman', serif; margin: 0; }
 .admin-heading p:last-child { color: #687581; font-size: 10px; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .admin-heading p strong { color: #202a34; font-weight: 650; }
-.admin-tabs { border-bottom: 1px solid #d9e0e7; display: flex; gap: 20px; margin-top: 24px; }
+.admin-tabs { border-bottom: 1px solid #d9e0e7; display: flex; flex-wrap: wrap; gap: 0 20px; margin-top: 24px; }
 .admin-tabs button { background: transparent; border: 0; border-bottom: 2px solid transparent; color: #687581; cursor: pointer; font-size: 11px; font-weight: 650; padding: 11px 2px; }
 .admin-tabs button.active { border-bottom-color: #16466b; color: #16466b; }
 .admin-tabs button:focus-visible { outline: 2px solid #16466b; outline-offset: -2px; }
@@ -57,6 +57,13 @@
 .career-table-row strong { color: #202a34; font: 400 12px Georgia, 'Times New Roman', serif; overflow-wrap: anywhere; }
 .career-table-row > a { color: #16466b; overflow-wrap: anywhere; }
 .career-table-row .admin-job-actions { gap: 8px; }
+.prompt-table-scroll { overflow-x: auto; }
+.prompt-table { border-collapse: collapse; table-layout: fixed; width: 100%; }
+.prompt-table th, .prompt-table td { border-bottom: 1px solid #d9e0e7; font-size: 11px; overflow-wrap: anywhere; padding: 12px; text-align: left; vertical-align: top; }
+.prompt-table th { background: #edf1f3; color: #536258; }
+.prompt-table th:last-child { width: 230px; }
+.prompt-table td { background: #fff; }
+.prompt-description { overflow-wrap: anywhere; white-space: pre-wrap; }
 .top-jobs-help { color: #687581; font-size: 11px; margin: 8px 0 16px; }
 .top-jobs-picker { align-items: end; display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; max-width: 720px; }
 .top-jobs-picker label { color: #56645a; font-size: 9px; font-weight: 650; grid-column: 1 / -1; }
@@ -175,6 +182,7 @@
 
 @media (max-width: 860px) { .login-page { gap: 5vw; grid-template-columns: 1fr 380px; } .admin-toolbar { align-items: flex-start; flex-direction: column; } }
 @media (max-width: 650px) {
+  .prompt-table { min-width: 350px; }
   .login-page { display: flex; flex-direction: column; gap: 28px; min-height: 0; padding: 47px 20px 55px; }
   .login-intro h1 { font-size: 48px; }
   .login-form { padding: 22px 18px; }

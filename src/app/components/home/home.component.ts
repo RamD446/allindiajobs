@@ -9,7 +9,6 @@ import { AboutFreeJobCardComponent } from '../shared/about-free-job-card/about-f
 import { PageLoaderComponent } from '../shared/page-loader/page-loader.component';
 import { JobSidebarComponent } from '../shared/job-sidebar/job-sidebar.component';
 import { formatWalkInDate } from '../../utils/walk-in-date';
-import { shareJobMessage } from '../../utils/job-share';
 import { jobPlainText } from '../../utils/job-information';
 import {
   CATEGORY_ROUTE_PREFIX, getCategoryRouteSlug, getJobLink, getJobTypeForLegacyCategory,
@@ -38,7 +37,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   readonly jobLink = getJobLink;
   readonly jobPlainText = jobPlainText;
   readonly formatWalkInDate = formatWalkInDate;
-  readonly shareMessages: Record<string, string> = {};
   private stopJobs: (() => void) | null = null;
   private stopTopJobs: (() => void) | null = null;
   private routeSubscription: Subscription | null = null;
@@ -158,13 +156,6 @@ export class HomeComponent implements OnInit, OnDestroy {
   setPage(page: number): void {
     this.page = Math.min(Math.max(1, page), this.pageCount);
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  async shareJob(job: Job): Promise<void> {
-    this.shareMessages[job.id] = '';
-    const url = new URL(this.router.serializeUrl(this.router.createUrlTree(this.jobLink(job))), window.location.origin);
-    this.shareMessages[job.id] = await shareJobMessage(job, url.toString());
-    this.cdr.markForCheck();
   }
 
   postedDate(value?: string): string {

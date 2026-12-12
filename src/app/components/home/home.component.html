@@ -34,33 +34,26 @@
 
           <div class="job-card-list" *ngIf="!loading && !error" role="list" aria-label="Job listings">
             <article class="job-card" role="listitem" *ngFor="let job of visibleJobs">
-              <div class="job-card-copy">
+              <a class="job-card-link" [routerLink]="jobLink(job)" [attr.aria-label]="'View ' + (job.title || 'Untitled opportunity')">
                 <div class="job-card-identity">
                   <span class="job-card-icon" aria-hidden="true">
-                    <i class="bi bi-patch-check-fill"></i>
+                    <i class="bi bi-chevron-right"></i>
                   </span>
                   <div class="job-card-heading">
                     <div class="job-card-company-row">
                       <p *ngIf="job.company" class="job-company-name">{{ job.company }}</p>
                       <span *ngIf="job.totalPosts" class="job-post-count post-count">{{ job.totalPosts }} {{ job.totalPosts === 1 ? 'Post' : 'Posts' }}</span>
+                      <span *ngIf="job.lastDateToApply" class="job-card-date"><i class="bi bi-calendar-check" aria-hidden="true"></i>Apply by: {{ postedDate(job.lastDateToApply) }}</span>
                     </div>
-                    <h3 class="job-card-title"><a class="job-title-link" [routerLink]="jobLink(job)">{{ job.title || 'Untitled opportunity' }}</a></h3>
+                    <h3 class="job-card-title job-title-link">{{ job.title || 'Untitled opportunity' }}</h3>
                     <p *ngIf="jobPlainText(job.description || '') as description" class="job-card-description">{{ description }}</p>
                     <div class="job-card-meta">
                       <span *ngIf="job.walkInDate" class="job-card-date"><i class="bi bi-calendar-event" aria-hidden="true"></i>Walk-in: {{ formatWalkInDate(job.walkInDate, job.walkInEndDate, postedDate) }}</span>
-                      <span *ngIf="job.lastDateToApply" class="job-card-date"><i class="bi bi-calendar-check" aria-hidden="true"></i>Apply by: {{ postedDate(job.lastDateToApply) }}</span>
                       <span class="job-card-date job-posted-date"><i class="bi bi-clock" aria-hidden="true"></i>Posted: <time [attr.datetime]="job.createdDate || null">{{ postedDate(job.createdDate) }}</time></span>
                     </div>
                   </div>
                 </div>
-              </div>
-              <div class="job-card-actions">
-                <a class="job-view-link" [routerLink]="jobLink(job)">View details</a>
-                <button class="job-share-button" type="button" [attr.aria-label]="'Share ' + (job.title || 'job')" (click)="shareJob(job)">
-                  <i class="bi bi-share" aria-hidden="true"></i><span>Share</span>
-                </button>
-              </div>
-              <p *ngIf="shareMessages[job.id]" class="job-share-feedback" role="status" aria-live="polite">{{ shareMessages[job.id] }}</p>
+              </a>
             </article>
           </div>
           </div>

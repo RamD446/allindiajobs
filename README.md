@@ -44,9 +44,13 @@ types. Official Career Links and footer Publisher sign in remain available.
 The drawer scrolls to keep all links accessible on mobile.
 The header stays at the top of the viewport when scrolling in either direction.
 Internal footer links also scroll to the top, including links to the current page.
+The fixed mobile navigation includes a Job alerts link to the WhatsApp channel.
 
 The publisher dashboard shows 50 published jobs per page, with Previous/Next
 controls, a View link to each job's details, and Copy job and Share actions.
+The Prompts tab lets publishers create, view, edit, delete, and copy plain-text prompt
+descriptions. Prompts are stored in the `prompts` database collection; like
+other data under the current database rules, they are publicly readable.
 Create/Edit job supports an optional rich thumbnail: use the TipTap editor to
 format text and upload or paste images. Images are compressed before saving,
 with higher resolution retained for thumbnails. Larger images may be resized or
